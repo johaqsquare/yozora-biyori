@@ -3,7 +3,7 @@
  */
 const SKY_DATA = {
   // デフォルトのGAS WebアプリURL（デプロイ後にここへ貼り付けても、画面の設定から入力してもOK）
-  DEFAULT_GAS_URL: '',
+  DEFAULT_GAS_URL: 'https://script.google.com/macros/s/AKfycbwcKG_P93tSNahCkRKMcpWLYtL5A-SMMFowW4GEumsYTA2a3I3xHroVqbzYioUO0hGP/exec',
 
   // 都市プリセット
   CITIES: [
