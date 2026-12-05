@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>STAR GAZER — 星空観察AR</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Three.js & Astronomy Engine (Free OSS CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+</head>
+<body>
+  <!-- AR背面カメラ映像 -->
+  <video id="ar-video" autoplay playsinline muted class="hidden"></video>
+
+  <!-- 3D星空キャンバス -->
+  <canvas id="sky-canvas"></canvas>
+
+  <!-- 2Dラベルオーバーレイ（星座名・星名・惑星・方位・流星群） -->
+  <div id="label-layer"></div>
+
+  <!-- ターゲット方向ナビ（ガイド矢印＆枠） -->
+  <div id="nav-overlay" class="hidden">
+    <div id="nav-ring" class="hidden"></div>
+    <div id="nav-arrow" class="hidden">
+      <div class="nav-arrow-head"></div>
+      <div id="nav-arrow-label"></div>
+    </div>
+    <button id="btn-cancel-nav" class="pill-btn nav-cancel-btn">ナビ終了 ✕</button>
+  </div>
+
+  <!-- ローディング表示 -->
+  <div id="loading-banner">星表データを読み込み中...</div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="hidden"></div>
+
+  <!-- 上部ステータス＆ツールバー -->
+  <header class="top-bar">
+    <div class="status-cluster">
+      <div class="datetime-row">
+        <span id="display-datetime">--/-- --:--</span>
+        <span id="display-location" class="loc-chip" title="場所を変更">📍 東京</span>
+      </div>
+      <div class="moon-mini-row" id="btn-open-guide-quick" title="星空ガイドを開く">
+        <span id="mini-moon-icon">🌕</span>
+        <span id="mini-moon-text">月齢 --.- | 出 --:-- / 入 --:--</span>
+      </div>
+    </div>
+
+    <div class="action-cluster">
+      <button id="btn-search" class="icon-btn" title="天体検索">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button id="btn-guide" class="icon-btn" title="指定日の星空ガイド・月情報">
+        <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button id="btn-logbook" class="icon-btn" title="観測ログ・88星座コレクション">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </button>
+      <button id="btn-settings" class="icon-btn" title="表示設定・場所・ログイン">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 右側フローティング切替（かざすモード・AR・方位補正） -->
+  <div class="right-controls">
+    <button id="btn-sensor" class="mode-btn" title="スマホをかざすモード">
+      <span class="mode-icon">🧭</span>
+      <span class="mode-label">かざす</span>
+    </button>
+    <button id="btn-ar" class="mode-btn" title="ARカメラ合成">
+      <span class="mode-icon">📷</span>
+      <span class="mode-label">AR</span>
+    </button>
+    <button id="btn-calib-toggle" class="mode-btn hidden" title="方位ズレ微調整">
+      <span class="mode-icon">🎛️</span>
+      <span class="mode-label">補正</span>
+    </button>
+  </div>
+
+  <!-- 方位ズレ補正ポップアップ（かざすモード時） -->
+  <div id="calib-bar" class="glass-panel hidden">
+    <div class="calib-header">
+      <span>コンパス方位微調整: <strong id="calib-val">0°</strong></span>
+      <button id="btn-calib-reset" class="text-btn">リセット</button>
+    </div>
+    <input type="range" id="calib-slider" min="-180" max="180" step="1" value="0" />
+  </div>
+
+  <!-- 下部：24時間ざっくりタイムスライダー -->
+  <div class="bottom-time-bar glass-panel" id="time-bar">
+    <div class="time-controls-row">
+      <button id="btn-prev-day" class="mini-btn" title="前日">◀ 前日</button>
+      <input type="date" id="date-picker" class="date-input" />
+      <button id="btn-next-day" class="mini-btn" title="翌日">翌日 ▶</button>
+      <button id="btn-play-time" class="mini-btn accent-btn" title="早送り再生">▶ 再生</button>
+      <button id="btn-now" class="mini-btn" title="現在時刻へ戻す">今</button>
+    </div>
+    <div class="slider-row">
+      <span class="slider-edge">0:00</span>
+      <input type="range" id="time-slider" min="0" max="1439" step="5" value="1260" />
+      <span class="slider-edge">24:00</span>
+    </div>
+  </div>
+
+  <!-- 天体詳細カード（タップ時に下部から表示） -->
+  <div id="detail-card" class="glass-panel hidden">
+    <div class="detail-head">
+      <div>
+        <span id="detail-badge" class="badge">星座</span>
+        <h2 id="detail-title">オリオン座</h2>
+        <div id="detail-sub" class="detail-sub">Orion (Ori)</div>
+      </div>
+      <button id="btn-close-detail" class="close-btn">✕</button>
+    </div>
+    <div id="detail-metrics" class="metrics-grid"></div>
+    <p id="detail-desc" class="detail-desc"></p>
+    <div class="detail-actions">
+      <button id="btn-detail-nav" class="action-pill primary">🧭 方向ナビ</button>
+      <button id="btn-detail-found" class="action-pill">✅ 見つけた</button>
+      <button id="btn-detail-fav" class="action-pill">⭐ お気に入り</button>
+      <button id="btn-detail-log" class="action-pill">📝 記録する</button>
+    </div>
+  </div>
+
+  <!-- モーダル：天体検索 -->
+  <div id="modal-search" class="modal hidden">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3>天体・星座を検索</h3>
+        <button class="close-btn modal-close">✕</button>
+      </div>
+      <input type="search" id="search-input" class="text-input" placeholder="名前で検索（例：オリオン、シリウス、木星、ペルセウス）" />
+      <div class="filter-tabs" id="search-tabs">
+        <button class="tab-btn active" data-cat="all">すべて</button>
+        <button class="tab-btn" data-cat="planet">太陽・月・惑星</button>
+        <button class="tab-btn" data-cat="constellation">88星座</button>
+        <button class="tab-btn" data-cat="star">主要恒星</button>
+        <button class="tab-btn" data-cat="meteor">流星群</button>
+        <button class="tab-btn" data-cat="fav">⭐ お気に入り</button>
+      </div>
+      <div id="search-results" class="scroll-list"></div>
+    </div>
+  </div>
+
+  <!-- モーダル：指定日の星空ガイド＆月情報 -->
+  <div id="modal-guide" class="modal hidden">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3>🌙 指定日の星空ガイド</h3>
+        <button class="close-btn modal-close">✕</button>
+      </div>
+      <div class="guide-date-bar">
+        <input type="date" id="guide-date-input" class="date-input" />
+        <button class="mini-btn" data-quick-date="today">今日</button>
+        <button class="mini-btn" data-quick-date="tomorrow">明日</button>
+        <button class="mini-btn" data-quick-date="weekend">今週末</button>
+      </div>
+      <div id="guide-moon-box" class="moon-detail-box"></div>
+      <h4 class="section-title">この日の21:00に見やすいおすすめ天体・星座</h4>
+      <p class="section-note">タップするとその日の21:00の空へ切り替えて方向を案内します。</p>
+      <div id="guide-recommendations" class="scroll-list"></div>
+    </div>
+  </div>
+
+  <!-- モーダル：観測ログ＆88星座コレクション -->
+  <div id="modal-logbook" class="modal hidden">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3>📓 観測ノート＆コレクション</h3>
+        <button class="close-btn modal-close">✕</button>
+      </div>
+      <div id="logbook-user-bar" class="user-status-bar"></div>
+      <div class="filter-tabs" id="logbook-tabs">
+        <button class="tab-btn active" data-ltab="logs">観測ログ</button>
+        <button class="tab-btn" data-ltab="collection">88星座コレクション</button>
+        <button class="tab-btn" data-ltab="favorites">お気に入り</button>
+      </div>
+      <div id="logbook-content" class="scroll-list"></div>
+    </div>
+  </div>
+
+  <!-- モーダル：観測ログ新規作成 -->
+  <div id="modal-add-log" class="modal hidden">
+    <div class="modal-card glass-panel small-modal">
+      <div class="modal-header">
+        <h3>📝 観測ログを記録</h3>
+        <button class="close-btn modal-close">✕</button>
+      </div>
+      <form id="form-add-log" class="stack-form">
+        <label>対象天体
+          <input type="text" id="log-target-name" class="text-input" readonly />
+          <input type="hidden" id="log-target-id" />
+        </label>
+        <label>観測日時
+          <input type="text" id="log-observed-at" class="text-input" required />
+        </label>
+        <label>場所
+          <input type="text" id="log-location" class="text-input" required />
+        </label>
+        <label>メモ・感想
+          <textarea id="log-memo" class="text-input" rows="3" placeholder="見え方、天気、機材、感想など"></textarea>
+        </label>
+        <button type="submit" class="action-pill primary full-btn">スプレッドシートへ保存</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル：設定・場所・パスコードログイン -->
+  <div id="modal-settings" class="modal hidden">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3>⚙️ 設定・場所・アカウント</h3>
+        <button class="close-btn modal-close">✕</button>
+      </div>
+
+      <div class="settings-section">
+        <h4>🔑 パスコードログイン（GAS連携）</h4>
+        <div id="auth-status-box" class="auth-box"></div>
+        <div class="stack-form">
+          <label>GAS WebアプリURL
+            <input type="url" id="input-gas-url" class="text-input" placeholder="https://script.google.com/macros/s/.../exec" />
+          </label>
+          <div class="inline-row">
+            <input type="password" id="input-passcode" class="text-input" placeholder="パスコードを入力" />
+            <button id="btn-login" class="action-pill primary">ログイン</button>
+            <button id="btn-logout" class="action-pill hidden">ログアウト</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h4>📍 観測地（場所）の設定</h4>
+        <div class="inline-row">
+          <button id="btn-gps" class="action-pill primary">現在地をGPS取得</button>
+          <select id="select-city" class="text-input"></select>
+        </div>
+        <div class="inline-row" style="margin-top:8px;">
+          <label class="flex-1">緯度 <input type="number" step="0.0001" id="input-lat" class="text-input" /></label>
+          <label class="flex-1">経度 <input type="number" step="0.0001" id="input-lon" class="text-input" /></label>
+          <button id="btn-apply-latlon" class="action-pill" style="align-self:flex-end;">適用</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h4>✨ 表示レイヤー</h4>
+        <div class="toggle-grid">
+          <label class="toggle-item"><input type="checkbox" id="opt-const-lines" checked /> 星座線</label>
+          <label class="toggle-item"><input type="checkbox" id="opt-const-labels" checked /> 星座名</label>
+          <label class="toggle-item"><input type="checkbox" id="opt-star-labels" checked /> 主要恒星名</label>
+          <label class="toggle-item"><input type="checkbox" id="opt-planets" checked /> 太陽・月・惑星</label>
+          <label class="toggle-item"><input type="checkbox" id="opt-milkyway" checked /> 天の川</label>
+          <label class="toggle-item"><input type="checkbox" id="opt-meteors" checked /> 流星群放射点</label>
+          <label class="toggle-item"><input type="checkbox" id="opt-horizon" checked /> 地平線・方位</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
