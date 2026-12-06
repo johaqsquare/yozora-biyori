@@ -176,11 +176,16 @@
     return { r, u, f };
   }
 
+  function showMode() {
+    $('mode-touch').classList.toggle('on', !state.sensor);
+    $('mode-sensor').classList.toggle('on', state.sensor);
+  }
+
   async function setSensor(on) {
-    const btn = $('btn-sensor');
     if (!on) {
       state.sensor = false;
-      btn.classList.remove('on');
+      showMode();
+      toast('なぞるモード：指で空を動かします');
       clearTimeout(orient.timer);
       window.removeEventListener('deviceorientation', onOrientation);
       window.removeEventListener('deviceorientationabsolute', onOrientation);
@@ -202,7 +207,8 @@
     Object.assign(orient, { absolute: false, iosOffset: null, iosCalibrated: false, got: false });
     state.sensor = true;
     state.sensorCam = null;
-    btn.classList.add('on');
+    showMode();
+    toast('かざすモード：スマホを向けた方向の空が見えます');
     window.addEventListener('deviceorientationabsolute', onOrientation);
     window.addEventListener('deviceorientation', onOrientation);
     orient.timer = setTimeout(() => {
@@ -564,7 +570,8 @@
 
   function setupUI() {
     document.querySelectorAll('.sheet .x').forEach((b) => (b.onclick = closeSheets));
-    $('btn-sensor').onclick = () => { closeSheets(); setSensor(!state.sensor); };
+    $('mode-touch').onclick = () => { closeSheets(); if (state.sensor) setSensor(false); };
+    $('mode-sensor').onclick = () => { closeSheets(); if (!state.sensor) setSensor(true); };
     $('btn-camera').onclick = () => setCamera(!state.arMode);
     $('btn-night').onclick = $('mood').onclick = () => { state.night = Conditions.nightOf(new Date()); openSheet('sheet-night'); renderNight(); };
     $('btn-time').onclick = () => { openSheet('sheet-time'); syncTime(); };
