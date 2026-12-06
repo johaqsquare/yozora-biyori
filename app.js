@@ -76,6 +76,8 @@
     const s = sky();
     const body = s.bodies.find((b) => b.id === id);
     if (body) return { id, kind: id === 'Sun' ? '恒星' : id === 'Moon' ? '衛星' : '惑星', name: body.info.ja, desc: body.info.desc, v: body.v };
+    if (id === 'MilkyWay') return { id, kind: '銀河', name: '天の川', v: s.rotate(Sky.galCenter), extra: [['方向', 'いて座'], ['見ごろ', '夏（7〜8月）']],
+      desc: '私たちの太陽系がある天の川銀河を、内側から見た光の帯です。空をぐるっと一周していて、ここでは帯がいちばん濃い「中心」を目印にしています。日本では夏の夜、南の低い空に見えます。月明かりと街明かりが少ない場所ほど、くっきり見えます。' };
     const star = SKY_DATA.BRIGHT_STARS.find((x) => x.id === id);
     if (star) return { id, kind: '恒星', name: star.ja, desc: star.desc, v: s.rotate(Sky.eqVec(star.ra * 15, star.dec)), extra: [['明るさ', star.mag + '等'], ['距離', star.dist]] };
     const met = SKY_DATA.METEOR_SHOWERS.find((x) => x.id === id);
@@ -89,6 +91,7 @@
   function allTargets() {
     return [
       ...SKY_DATA.PLANETS.map((p) => ({ id: p.id, words: p.ja + p.en })),
+      { id: 'MilkyWay', words: '天の川あまのがわ銀河系天の川銀河ミルキーウェイMilky Wayいて座' },
       ...Object.entries(SKY_DATA.CONSTELLATIONS).sort((a, b) => b[1].popular - a[1].popular).map(([id, c]) => ({ id, words: c.ja + c.en })),
       ...SKY_DATA.BRIGHT_STARS.map((s) => ({ id: s.id, words: s.ja + s.en })),
       ...SKY_DATA.METEOR_SHOWERS.map((m) => ({ id: m.id, words: m.ja + m.en }))
@@ -449,6 +452,9 @@
       const info = SKY_DATA.PLANETS.find((p) => p.id === id);
       list.push({ id, name: info.ja, note: id === 'Moon' ? '双眼鏡でクレーターも' : '明るくて見つけやすい惑星', v: Sky.horVec(hz.azimuth, hz.altitude), rank: 70 - i });
     });
+    const gcAlt = Sky.azAlt(rotate(Sky.galCenter)).alt;
+    const moonHi = Conditions.bodyHorizon('Moon', when, observer).altitude > 0 && Astronomy.Illumination('Moon', when).phase_fraction > 0.5;
+    if (gcAlt > 8 && !moonHi) list.push({ id: 'MilkyWay', name: '天の川の中心', note: 'いて座の方向。暗い場所で', v: rotate(Sky.galCenter), rank: 75 });
     Object.entries(SKY_DATA.CONSTELLATIONS).filter(([, c]) => c.popular >= 5).forEach(([id, c]) => {
       const center = Sky.centers.find((x) => x.id === id);
       const v = rotate(center.v);

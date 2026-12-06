@@ -16,6 +16,7 @@
 | conditions.js | 夜空日和スコア・月・天気 |
 | data.js | 星座などの辞書 |
 | stars.js | 星表（d3-celestial、BSD-3-Clause） |
+| milkyway.js | 天の川の濃さ地図（d3-celestial を2°格子に縮小、約14KB） |
 | astronomy.browser.min.js | Astronomy Engine 2.1.19（MIT） |
 
 ## 夜空日和スコア

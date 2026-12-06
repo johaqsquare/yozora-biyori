@@ -40,22 +40,31 @@ const Sky = (() => {
     list.forEach(([ra, dec]) => centers.push({ id, v: eqVec(ra, dec) }));
   });
 
-  // 天の川（銀河面に沿った淡い雲。装飾用の近似表現）
+  // 天の川: 濃淡地図(MW_GRID)の濃い所に、やわらかい光の粒を置く（起動時に1回だけ作る）
+  const MW_ALPHA = [0, 0.05, 0.075, 0.1, 0.14, 0.18];
   const milky = (() => {
-    let s = 7;
+    let s = 11;
     const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const rot = Astronomy.Rotation_GAL_EQJ();
-    const t = Astronomy.MakeTime(new Date(Date.UTC(2000, 0, 1, 12)));
     const out = [];
-    for (let i = 0; i < 520; i++) {
-      const l = rnd() * 360;
-      const core = Math.pow((1 + Math.cos(l * RAD)) / 2, 2);
-      const b = (rnd() + rnd() + rnd() - 1.5) * (7 + 9 * core);
-      const g = eqVec(l, b);
-      const e = Astronomy.RotateVector(rot, new Astronomy.Vector(g[0], g[1], g[2], t));
-      out.push({ v: [e.x, e.y, e.z], size: 3 + rnd() * (5 + 5 * core), alpha: 0.025 + 0.05 * core, tone: rnd() < 0.3 + core * 0.3 ? 1 : 0 });
-    }
+    MW_GRID.forEach((row, r) => {
+      for (let c = 0; c < row.length; c++) {
+        const lv = row.charCodeAt(c) - 48;
+        if (!lv) continue;
+        out.push({
+          v: eqVec((c + rnd()) * 2, 90 - (r + rnd()) * 2),
+          size: 3.2 + rnd() * 1.4,
+          alpha: MW_ALPHA[lv],
+          tone: lv >= 4 ? 2 : lv >= 3 ? 1 : 0
+        });
+      }
+    });
     return out;
+  })();
+
+  // 天の川の中心（銀河座標 l=0, b=0）。検索・案内の目印にする
+  const galCenter = (() => {
+    const e = Astronomy.RotateVector(Astronomy.Rotation_GAL_EQJ(), new Astronomy.Vector(1, 0, 0, Astronomy.MakeTime(new Date(Date.UTC(2000, 0, 1, 12)))));
+    return [e.x, e.y, e.z];
   })();
 
   function glowSprite(color, inner = 0.16) {
@@ -77,7 +86,13 @@ const Sky = (() => {
     if (!sprites.has(key)) sprites.set(key, glowSprite(color, inner));
     return sprites.get(key);
   };
-  const milkySprites = [glowSprite('#9fb4ff', 0), glowSprite('#e6b3ff', 0)];
+  let mwCanvas = null;
+  const mwLayer = (cw, ch) => {
+    if (!mwCanvas) mwCanvas = document.createElement('canvas');
+    if (mwCanvas.width !== cw || mwCanvas.height !== ch) { mwCanvas.width = cw; mwCanvas.height = ch; }
+    return mwCanvas;
+  };
+  const milkySprites = [glowSprite('#9fb4ff', 0), glowSprite('#e6b3ff', 0), glowSprite('#ffe0c4', 0)];
 
   function sparkle(g, x, y, r, color) {
     g.fillStyle = color;
@@ -190,16 +205,25 @@ const Sky = (() => {
       g.fillRect(0, 0, w, h);
     }
 
-    // 天の川
+    // 天の川: 小さめの別キャンバスに描いてから重ねる（やわらかい表現なので解像度は低くてよく、とても軽い）
     if (o.milkyway) {
-      g.globalCompositeOperation = 'lighter';
+      const k = 0.3;
+      const mw = mwLayer(Math.ceil(w * k), Math.ceil(h * k));
+      const m2 = mw.getContext('2d');
+      m2.clearRect(0, 0, mw.width, mw.height);
+      m2.globalCompositeOperation = 'lighter';
       milky.forEach((m) => {
         const p = project(view.rotate(m.v));
-        const s = m.size * F * RAD * 2;
-        if (!onScreen(p, s)) return;
-        g.globalAlpha = m.alpha * night * night;
-        g.drawImage(milkySprites[m.tone], p[0] - s / 2, p[1] - s / 2, s, s);
+        if (!p) return;
+        const s = m.size * F * RAD * 2 * k, x = p[0] * k, y = p[1] * k;
+        if (x < -s || x > mw.width + s || y < -s || y > mw.height + s) return;
+        m2.globalAlpha = m.alpha;
+        m2.drawImage(milkySprites[m.tone], x - s / 2, y - s / 2, s, s);
       });
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = Math.min(1, night * night * 1.15);
+      g.imageSmoothingEnabled = true;
+      g.drawImage(mw, 0, 0, w, h);
       g.globalCompositeOperation = 'source-over';
       g.globalAlpha = 1;
     }
@@ -313,6 +337,9 @@ const Sky = (() => {
       }
     });
 
+    // 天の川の中心
+    if (o.milkyway) addTarget('MilkyWay', view.rotate(galCenter), '天の川の中心', '#f0c8ff', 1, 34, 70);
+
     // 星座名
     centers.forEach((c) => {
       const info = SKY_DATA.CONSTELLATIONS[c.id];
@@ -391,5 +418,5 @@ const Sky = (() => {
     return { targets, project };
   }
 
-  return { render, makeRotation, eqVec, horVec, azAlt, dot, centers };
+  return { render, makeRotation, eqVec, horVec, azAlt, dot, centers, galCenter };
 })();
