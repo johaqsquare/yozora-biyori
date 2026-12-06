@@ -1,168 +1,1120 @@
-/**
- * 星空データ辞書（全88星座・主要恒星・惑星・流星群・都市プリセット）
- */
+/* 星座・恒星・惑星・流星群・都市の辞書 */
 const SKY_DATA = {
-  // デフォルトのGAS WebアプリURL（デプロイ後にここへ貼り付けても、画面の設定から入力してもOK）
-  DEFAULT_GAS_URL: 'https://script.google.com/macros/s/AKfycbwcKG_P93tSNahCkRKMcpWLYtL5A-SMMFowW4GEumsYTA2a3I3xHroVqbzYioUO0hGP/exec',
-
-  // 都市プリセット
-  CITIES: [
-    { name: '東京', lat: 35.6762, lon: 139.6503 },
-    { name: '札幌', lat: 43.0618, lon: 141.3545 },
-    { name: '仙台', lat: 38.2682, lon: 140.8694 },
-    { name: '名古屋', lat: 35.1815, lon: 136.9066 },
-    { name: '大阪', lat: 34.6937, lon: 135.5023 },
-    { name: '広島', lat: 34.3853, lon: 132.4553 },
-    { name: '福岡', lat: 33.5902, lon: 130.4017 },
-    { name: '那覇', lat: 26.2124, lon: 127.6809 },
-    { name: '石垣島', lat: 24.3407, lon: 124.1556 },
-    { name: 'ハワイ（ホノルル）', lat: 21.3069, lon: -157.8583 }
-  ],
-
-  // 太陽・月・惑星
-  PLANETS: [
-    { id: 'Sun', ja: '太陽', en: 'Sun', color: '#ffdf6b', size: 11, desc: '地球に最も近い恒星。昼間の空を照らし、季節や星座の見頃を決める基準となります。' },
-    { id: 'Moon', ja: '月', en: 'Moon', color: '#f2f0df', size: 10, desc: '地球唯一の衛星。約29.5日周期で満ち欠けを繰り返し、月明かりの強さが星の見え方に大きく影響します。' },
-    { id: 'Mercury', ja: '水星', en: 'Mercury', color: '#c8c4bc', size: 5.5, desc: '太陽系最内周の惑星。太陽の近くにしか離れないため、明け方や夕方の低い空でしか見られません。' },
-    { id: 'Venus', ja: '金星', en: 'Venus', color: '#fff3c4', size: 8, desc: '「宵の明星」「明けの明星」として圧倒的な明るさで輝く惑星。分厚い二酸化炭素の大気に覆われています。' },
-    { id: 'Mars', ja: '火星', en: 'Mars', color: '#ff7d54', size: 6.5, desc: '酸化鉄を含む大地により赤く輝く惑星。約2年2か月ごとに地球へ接近し明るく目立ちます。' },
-    { id: 'Jupiter', ja: '木星', en: 'Jupiter', color: '#f5d2a4', size: 8, desc: '太陽系最大のガス惑星。双眼鏡でも周囲を回る4つのガリレオ衛星を観察できます。' },
-    { id: 'Saturn', ja: '土星', en: 'Saturn', color: '#ebd498', size: 7.5, desc: '氷と岩でできた美しい環を持つ惑星。落ち着いたクリーム色の輝きが特徴です。' },
-    { id: 'Uranus', ja: '天王星', en: 'Uranus', color: '#9de5f0', size: 5, desc: '青緑色に輝く氷の巨大惑星。自転軸がほぼ横倒しになって公転しています。' },
-    { id: 'Neptune', ja: '海王星', en: 'Neptune', color: '#5c8cff', size: 5, desc: '太陽系最外周の惑星。深い青色をしており、双眼鏡や望遠鏡で探す対象です。' }
-  ],
-
-  // 主要流星群（極大月日・放射点 RA[h], Dec[deg]）
-  METEOR_SHOWERS: [
-    { id: 'met_qua', ja: 'しぶんぎ座流星群', en: 'Quadrantids', peakMonth: 1, peakDay: 4, ra: 15.33, dec: 49.0, zhr: '最大120個/時', desc: '三大流星群のひとつ。極大の時間が数時間と短いものの、タイミングが合えば非常に活発に出現します。' },
-    { id: 'met_lyr', ja: 'こと座流星群', en: 'Lyrids', peakMonth: 4, peakDay: 22, ra: 18.07, dec: 34.0, zhr: '約18個/時', desc: '記録に残る最古級の流星群。明るい火球が流れることがあります。' },
-    { id: 'met_eta', ja: 'みずがめ座η流星群', en: 'Eta Aquariids', peakMonth: 5, peakDay: 6, ra: 22.53, dec: -1.0, zhr: '約50個/時', desc: 'ハレー彗星を母天体とする流星群。日本では明け方前の東の空で長い経路の流星が見られます。' },
-    { id: 'met_sda', ja: 'みずがめ座δ南流星群', en: 'Southern Delta Aquariids', peakMonth: 7, peakDay: 30, ra: 22.67, dec: -16.0, zhr: '約25個/時', desc: '夏の夜半から明け方にかけて見やすい流星群。ペルセウス座流星群の初期活動と重なります。' },
-    { id: 'met_per', ja: 'ペルセウス座流星群', en: 'Perseids', peakMonth: 8, peakDay: 13, ra: 3.20, dec: 58.0, zhr: '最大100個/時', desc: '三大流星群のひとつ。お盆時期で観察しやすく、明るく痕を残す流星が多いのが魅力です。' },
-    { id: 'met_ori', ja: 'オリオン座流星群', en: 'Orionids', peakMonth: 10, peakDay: 21, ra: 6.33, dec: 16.0, zhr: '約20個/時', desc: 'ハレー彗星由来の秋の流星群。速度が速く、明るい流星が出やすい特徴があります。' },
-    { id: 'met_leo', ja: 'しし座流星群', en: 'Leonids', peakMonth: 11, peakDay: 17, ra: 10.13, dec: 22.0, zhr: '約15個/時', desc: '約33年周期で大出現を起こすことで有名な流星群。非常に速い速度で夜空を駆け抜けます。' },
-    { id: 'met_gem', ja: 'ふたご座流星群', en: 'Geminids', peakMonth: 12, peakDay: 14, ra: 7.47, dec: 33.0, zhr: '最大120個/時', desc: '三大流星群の中でも毎年安定して最も多くの流星が見られる群。宵の口から一晩中楽しめます。' },
-    { id: 'met_urs', ja: 'こぐま座流星群', en: 'Ursids', peakMonth: 12, peakDay: 22, ra: 14.47, dec: 76.0, zhr: '約10個/時', desc: '冬至のころに北極星付近から放射状に流れる流星群です。' }
-  ],
-
-  // 主要な明るい恒星（RA[h], Dec[deg], mag, dist[光年]）
-  BRIGHT_STARS: [
-    { id: 'star_sirius', ja: 'シリウス', en: 'Sirius (α CMa)', ra: 6.7525, dec: -16.7161, mag: -1.46, dist: '8.6光年', constId: 'CMa', desc: '全天で最も明るい恒星。冬の大三角を形づくり、青白く鋭い光を放ちます。' },
-    { id: 'star_canopus', ja: 'カノープス', en: 'Canopus (α Car)', ra: 6.3992, dec: -52.6957, mag: -0.74, dist: '310光年', constId: 'Car', desc: '全天で2番目に明るい星。本州では南の地平線すれすれに見え、「見ると長生きする（南極老人星）」と伝えられます。' },
-    { id: 'star_arcturus', ja: 'アルクトゥルス', en: 'Arcturus (α Boo)', ra: 14.2610, dec: 19.1824, mag: -0.05, dist: '37光年', constId: 'Boo', desc: '春の大曲線をたどると見つかるオレンジ色の巨星。北天で最も明るい恒星です。' },
-    { id: 'star_vega', ja: 'ベガ（織姫星）', en: 'Vega (α Lyr)', ra: 18.6156, dec: 38.7837, mag: 0.03, dist: '25光年', constId: 'Lyr', desc: '七夕の織姫星として親しまれる青白い星。夏の大三角の頂点であり、等級の基準星でもあります。' },
-    { id: 'star_capella', ja: 'カペラ', en: 'Capella (α Aur)', ra: 5.2782, dec: 45.9980, mag: 0.08, dist: '43光年', constId: 'Aur', desc: '冬のダイヤモンドの北端で温かな黄金色に輝く星。実際には連星系です。' },
-    { id: 'star_rigel', ja: 'リゲル', en: 'Rigel (β Ori)', ra: 5.2423, dec: -8.2016, mag: 0.13, dist: '860光年', constId: 'Ori', desc: 'オリオン座の足元で青白く輝く超巨星。太陽の数万倍の明るさを持ちます。' },
-    { id: 'star_procyon', ja: 'プロキオン', en: 'Procyon (α CMi)', ra: 7.6550, dec: 5.2250, mag: 0.34, dist: '11.5光年', constId: 'CMi', desc: 'こいぬ座の1等星。シリウス、ベテルギウスとともに冬の大三角を作ります。' },
-    { id: 'star_betelgeuse', ja: 'ベテルギウス', en: 'Betelgeuse (α Ori)', ra: 5.9195, dec: 7.4071, mag: 0.42, dist: '550光年', constId: 'Ori', desc: 'オリオン座の肩で赤く輝く赤色超巨星。寿命が近く、将来超新星爆発を起こすと考えられています。' },
-    { id: 'star_altair', ja: 'アルタイル（彦星）', en: 'Altair (α Aql)', ra: 19.8464, dec: 8.8683, mag: 0.76, dist: '16.7光年', constId: 'Aql', desc: '七夕の彦星。天の川を挟んでベガと向き合い、高速で自転しているため少し扁平な形をしています。' },
-    { id: 'star_aldebaran', ja: 'アルデバラン', en: 'Aldebaran (α Tau)', ra: 4.5987, dec: 16.5093, mag: 0.86, dist: '65光年', constId: 'Tau', desc: 'おうし座の赤い目にあたる1等星。オリオンの三つ星を西へ延長すると見つかります。' },
-    { id: 'star_antares', ja: 'アンタレス', en: 'Antares (α Sco)', ra: 16.4901, dec: -26.4320, mag: 0.96, dist: '550光年', constId: 'Sco', desc: 'さそり座の心臓で赤く燃える超巨星。「火星（アレス）に対抗するもの」という意味を持ちます。' },
-    { id: 'star_spica', ja: 'スピカ', en: 'Spica (α Vir)', ra: 13.4199, dec: -11.1613, mag: 0.97, dist: '250光年', constId: 'Vir', desc: 'おとめ座の1等星。真珠星とも呼ばれ、春の大曲線の先で純白〜青白く輝きます。' },
-    { id: 'star_pollux', ja: 'ポルックス', en: 'Pollux (β Gem)', ra: 7.7553, dec: 28.0262, mag: 1.14, dist: '34光年', constId: 'Gem', desc: 'ふたご座の弟の頭にあたるオレンジ色の星。隣の兄カストルと仲良く並んでいます。' },
-    { id: 'star_fomalhaut', ja: 'フォーマルハウト', en: 'Fomalhaut (α PsA)', ra: 22.9608, dec: -29.6222, mag: 1.16, dist: '25光年', constId: 'PsA', desc: '「秋の南の一つ星」として知られるみなみのうお座の1等星。明るい星が少ない秋の空の目印です。' },
-    { id: 'star_deneb', ja: 'デネブ', en: 'Deneb (α Cyg)', ra: 20.6905, dec: 45.2803, mag: 1.25, dist: '2600光年', constId: 'Cyg', desc: 'はくちょう座の尾に位置する超巨星。非常に遠いながらも夏の大三角の一角として輝きます。' },
-    { id: 'star_regulus', ja: 'レグルス', en: 'Regulus (α Leo)', ra: 10.1395, dec: 11.9672, mag: 1.35, dist: '79光年', constId: 'Leo', desc: 'しし座の胸に輝く青白い1等星。「小さな王」を意味し、黄道のほぼ真上に位置します。' },
-    { id: 'star_castor', ja: 'カストル', en: 'Castor (α Gem)', ra: 7.5767, dec: 31.8883, mag: 1.58, dist: '51光年', constId: 'Gem', desc: 'ふたご座の兄の星。実際には6つの恒星が重力で結びついた六重連星系です。' },
-    { id: 'star_bellatrix', ja: 'ベラトリックス', en: 'Bellatrix (γ Ori)', ra: 5.4189, dec: 6.3497, mag: 1.64, dist: '250光年', constId: 'Ori', desc: 'オリオン座の左肩に輝く青白い星。「女戦士」を意味します。' },
-    { id: 'star_alnilam', ja: 'アルニラム', en: 'Alnilam (ε Ori)', ra: 5.6036, dec: -1.2019, mag: 1.69, dist: '2000光年', constId: 'Ori', desc: 'オリオン座の三つ星の中央に輝く青色超巨星です。' },
-    { id: 'star_dubhe', ja: 'ドゥーベ', en: 'Dubhe (α UMa)', ra: 11.0621, dec: 61.7510, mag: 1.79, dist: '123光年', constId: 'UMa', desc: '北斗七星のひしゃくの先端にある星。メラクと結んで5倍伸ばすと北極星が見つかります。' },
-    { id: 'star_polaris', ja: '北極星（ポラリス）', en: 'Polaris (α UMi)', ra: 2.5303, dec: 89.2641, mag: 1.98, dist: '430光年', constId: 'UMi', desc: '天の北極にほぼ一致する星。一晩中ほとんど動かず、真北と観測地の緯度を教えてくれます。' },
-    { id: 'star_denebola', ja: 'デネボラ', en: 'Denebola (β Leo)', ra: 11.8177, dec: 14.5721, mag: 2.14, dist: '36光年', constId: 'Leo', desc: 'しし座の尻尾の星。アルクトゥルス、スピカと春の大三角を作ります。' },
-    { id: 'star_algol', ja: 'アルゴル', en: 'Algol (β Per)', ra: 3.1361, dec: 40.9556, mag: 2.12, dist: '90光年', constId: 'Per', desc: 'メドゥーサの目にあたる星。約2.9日周期で明るさが変わる代表的な食変光星です。' },
-    { id: 'star_mizar', ja: 'ミザール', en: 'Mizar (ζ UMa)', ra: 13.3988, dec: 54.9254, mag: 2.23, dist: '83光年', constId: 'UMa', desc: '北斗七星の柄の端から2番目の星。すぐそばのアルコルと肉眼二重星をなします。' },
-    { id: 'star_albireo', ja: 'アルビレオ', en: 'Albireo (β Cyg)', ra: 19.5120, dec: 27.9597, mag: 3.05, dist: '430光年', constId: 'Cyg', desc: 'はくちょう座のくちばし。望遠鏡で見ると金色とサファイアブルーの美しい二重星に分かれます。' }
-  ],
-
-  // 全88星座の完全辞書（IDはIAU 3文字略号）
-  CONSTELLATIONS: {
-    And: { ja: 'アンドロメダ座', en: 'Andromeda', season: '秋', popular: 4, desc: 'エチオピア王女アンドロメダの星座。肉眼でも淡い雲のように見えるM31アンドロメダ銀河が有名です。' },
-    Ant: { ja: 'ポンプ座', en: 'Antlia', season: '春', popular: 1, desc: '南の低い空にある小さな星座。18世紀に空気ポンプをかたどって作られました。' },
-    Aps: { ja: 'ふうちょう座', en: 'Apus', season: '夏', popular: 1, desc: '天の南極近くにある南天の星座。美しい極楽鳥（風鳥）の姿を描いています。' },
-    Aqr: { ja: 'みずがめ座', en: 'Aquarius', season: '秋', popular: 4, desc: '黄道十二星座のひとつ。美少年ガニメデスが神々の酒を注ぐ水瓶を抱えた姿を表します。' },
-    Aql: { ja: 'わし座', en: 'Aquila', season: '夏', popular: 5, desc: '七夕の彦星アルタイルが輝く夏の代表星座。天の川の上を翼を広げて飛ぶ鷲の姿です。' },
-    Ara: { ja: 'さいだん座', en: 'Ara', season: '夏', popular: 2, desc: 'さそり座の尾の南に位置する星座。神々が勝利を誓った祭壇をかたどっています。' },
-    Ari: { ja: 'おひつじ座', en: 'Aries', season: '秋', popular: 4, desc: '黄道十二星座の筆頭。金色の毛皮を持ち空を飛んだ羊の伝説に由来します。' },
-    Aur: { ja: 'ぎょしゃ座', en: 'Auriga', season: '冬', popular: 5, desc: '明るい1等星カペラを持つ五角形の星座。冬の天の川沿いに散開星団が豊富です。' },
-    Boo: { ja: 'うしかい座', en: 'Boötes', season: '春', popular: 5, desc: 'オレンジ色の1等星アルクトゥルスが目印。のし袋やネクタイのような形をしています。' },
-    Cae: { ja: 'ちょうこくぐ座', en: 'Caelum', season: '冬', popular: 1, desc: 'オリオン座の南西にある暗い星座。彫刻家が使うノミを表しています。' },
-    Cam: { ja: 'きりん座', en: 'Camelopardalis', season: '冬', popular: 2, desc: '北極星の近くを占める大きな星座ですが、4等星以下の淡い星々で構成されます。' },
-    Cnc: { ja: 'かに座', en: 'Cancer', season: '春', popular: 4, desc: '黄道十二星座のひとつ。中央に双眼鏡で見事な「プレセペ星団（M44）」を抱えています。' },
-    CVn: { ja: 'りょうけん座', en: 'Canes Venatici', season: '春', popular: 2, desc: '北斗七星の柄の南に位置する星座。子持ち銀河（M51）などの銀河観察の名所です。' },
-    CMa: { ja: 'おおいぬ座', en: 'Canis Major', season: '冬', popular: 5, desc: '全天一明るい星シリウスが輝く星座。オリオンの猟犬が駆ける姿がよく分かります。' },
-    CMi: { ja: 'こいぬ座', en: 'Canis Minor', season: '冬', popular: 4, desc: '1等星プロキオンと3等星の2つで結ばれる愛らしい星座。冬の大三角の一角です。' },
-    Cap: { ja: 'やぎ座', en: 'Capricornus', season: '秋', popular: 4, desc: '黄道十二星座のひとつ。上半身が山羊、下半身が魚の姿で大きな逆三角形を作ります。' },
-    Car: { ja: 'りゅうこつ座', en: 'Carina', season: '冬', popular: 3, desc: '巨大なアルゴ船の竜骨部分。全天第2位の輝星カノープスを含みます。' },
-    Cas: { ja: 'カシオペヤ座', en: 'Cassiopeia', season: '秋', popular: 5, desc: '北の空にW字（またはM字）を描くおなじみの星座。北極星を探す目印になります。' },
-    Cen: { ja: 'ケンタウルス座', en: 'Centaurus', season: '春', popular: 3, desc: '南天の大星座。太陽系に最も近い恒星プロキシマや巨大な球状星団ω星団があります。' },
-    Cep: { ja: 'ケフェウス座', en: 'Cepheus', season: '秋', popular: 3, desc: '将棋の駒（五角形）のような形をした北天の星座。エチオピア王ケフェウスの姿です。' },
-    Cet: { ja: 'くじら座', en: 'Cetus', season: '秋', popular: 3, desc: '秋の南の空に広がる大星座。明るさが大きく変わる変光星ミラが有名です。' },
-    Cha: { ja: 'カメレオン座', en: 'Chamaeleon', season: '春', popular: 1, desc: '天の南極近くにひっそりと並ぶ小さな南天星座です。' },
-    Cir: { ja: 'コンパス座', en: 'Circinus', season: '夏', popular: 1, desc: '南天の天の川沿いにある小さな星座。製図用のコンパスをかたどっています。' },
-    Col: { ja: 'はと座', en: 'Columba', season: '冬', popular: 2, desc: 'おおいぬ座の西隣にある星座。ノアの方舟やアルゴ船の伝説の鳩に由来します。' },
-    Com: { ja: 'かみのけ座', en: 'Coma Berenices', season: '春', popular: 3, desc: '淡い星が柔らかく集まる星座。王妃ベレニケの美しい髪を象徴し、銀河団の宝庫です。' },
-    CrA: { ja: 'みなみのかんむり座', en: 'Corona Australis', season: '夏', popular: 2, desc: 'いて座の足元で小さな弧を描く可愛らしい星座です。' },
-    CrB: { ja: 'かんむり座', en: 'Corona Borealis', season: '夏', popular: 4, desc: 'うしかい座の東に半円状に並ぶ優美な星座。アリアドネの宝石の冠を表します。' },
-    Crv: { ja: 'からす座', en: 'Corvus', season: '春', popular: 3, desc: 'おとめ座のスピカの南西に並ぶいびつな台形の4つ星。春の南の空で意外と目立ちます。' },
-    Crt: { ja: 'コップ座', en: 'Crater', season: '春', popular: 2, desc: 'からす座の西隣にある杯の形の星座。アポロンの聖杯をかたどっています。' },
-    Cru: { ja: 'みなみじゅうじ座', en: 'Crux', season: '春', popular: 5, desc: '全88星座の中で最小ながら最も有名な南天の星座。沖縄・石垣島など南日本で水平線上に現れます。' },
-    Cyg: { ja: 'はくちょう座', en: 'Cygnus', season: '夏', popular: 5, desc: '天の川の中を飛ぶ巨大な十字（北十字）。1等星デネブとくちばしの二重星アルビレオが見どころです。' },
-    Del: { ja: 'いるか座', en: 'Delphinus', season: '夏', popular: 4, desc: 'わし座の東に寄り添う小さなひし形の星座。夜空を跳ねるイルカのように愛らしい形です。' },
-    Dor: { ja: 'かじき座', en: 'Dorado', season: '冬', popular: 2, desc: '南天の星座。大マゼラン雲の大部分がこの星座の領域にあります。' },
-    Dra: { ja: 'りゅう座', en: 'Draco', season: '夏', popular: 3, desc: '北極星を取り巻くように長くうねる星座。黄金のリンゴを守った竜ラドンの姿です。' },
-    Equ: { ja: 'こうま座', en: 'Equuleus', season: '秋', popular: 1, desc: 'みなみじゅうじ座に次いで2番目に小さな星座。ペガスス座のすぐ西隣にあります。' },
-    Eri: { ja: 'エリダヌス座', en: 'Eridanus', season: '冬', popular: 3, desc: 'オリオン座のリゲルのそばから南の空へと長く蛇行する大河の星座です。' },
-    For: { ja: 'ろ座', en: 'Fornax', season: '秋', popular: 1, desc: '秋の南の空にある化学実験用の炉の星座。ハッブル超深宇宙領域で知られます。' },
-    Gem: { ja: 'ふたご座', en: 'Gemini', season: '冬', popular: 5, desc: 'カストルとポルックスの2つの輝星が並ぶ冬の代表星座。12月のふたご座流星群の放射点です。' },
-    Gru: { ja: 'つる座', en: 'Grus', season: '秋', popular: 2, desc: '秋の南の低い空に翼を広げる鶴の星座。2等星アルナイルが印象的です。' },
-    Her: { ja: 'ヘルクレス座', en: 'Hercules', season: '夏', popular: 4, desc: 'ギリシャ神話最強の英雄の星座。北天最大の球状星団M13は双眼鏡でも見応えがあります。' },
-    Hor: { ja: 'とけい座', en: 'Horologium', season: '冬', popular: 1, desc: 'エリダヌス座の南にある振り子時計の星座です。' },
-    Hya: { ja: 'うみへび座', en: 'Hydra', season: '春', popular: 3, desc: '全88星座の中で最大の面積と長さを持つ大星座。春の南の空を東西に横切ります。' },
-    Hyi: { ja: 'みずへび座', en: 'Hydrus', season: '秋', popular: 1, desc: '大小マゼラン雲の間に位置する南天の星座です。' },
-    Ind: { ja: 'インディアン座', en: 'Indus', season: '秋', popular: 1, desc: '南の空にある星座。大航海時代に先住民の姿から名付けられました。' },
-    Lac: { ja: 'とかげ座', en: 'Lacerta', season: '秋', popular: 2, desc: 'はくちょう座とアンドロメダ座の間、天の川沿いにジグザグと並ぶ小さな星座です。' },
-    Leo: { ja: 'しし座', en: 'Leo', season: '春', popular: 5, desc: '1等星レグルスと「ししの大鎌（？を逆さにした形）」で知られる春の主役星座です。' },
-    LMi: { ja: 'こじし座', en: 'Leo Minor', season: '春', popular: 1, desc: 'おおぐま座としし座の隙間に置かれた控えめな星座です。' },
-    Lep: { ja: 'うさぎ座', en: 'Lepus', season: '冬', popular: 3, desc: 'オリオン座の足元にひっそりと寄り添う可愛らしい星座です。' },
-    Lib: { ja: 'てんびん座', en: 'Libra', season: '夏', popular: 4, desc: '黄道十二星座のひとつ。正義の女神アストライアが持つ善悪を量る天秤です。' },
-    Lup: { ja: 'おおかみ座', en: 'Lupus', season: '夏', popular: 2, desc: 'さそり座の西隣、南の低い空に広がる星座です。' },
-    Lyn: { ja: 'やまねこ座', en: 'Lynx', season: '冬', popular: 2, desc: '「ヤマネコのように鋭い目でないと見つけられない」ほど暗い星が集まる星座です。' },
-    Lyr: { ja: 'こと座', en: 'Lyra', season: '夏', popular: 5, desc: '七夕の織姫星ベガと小さな平行四辺形からなる夏の代表星座。環状星雲M57があります。' },
-    Men: { ja: 'テーブルさん座', en: 'Mensa', season: '冬', popular: 1, desc: '南アフリカのテーブルマウンテンにちなんで名付けられた南天星座です。' },
-    Mic: { ja: 'けんびきょう座', en: 'Microscopium', season: '秋', popular: 1, desc: 'やぎ座の南にある小さな星座。顕微鏡をかたどっています。' },
-    Mon: { ja: 'いっかくじゅう座', en: 'Monoceros', season: '冬', popular: 3, desc: '冬の大三角の内側に広がるユニコーンの星座。バラ星雲など美しい星雲が隠れています。' },
-    Mus: { ja: 'はえ座', en: 'Musca', season: '春', popular: 1, desc: 'みなみじゅうじ座のすぐ南に並ぶ小さな星座です。' },
-    Nor: { ja: 'じょうぎ座', en: 'Norma', season: '夏', popular: 1, desc: 'さそり座の南の天の川の中に位置する大工定規の星座です。' },
-    Oct: { ja: 'はちぶんぎ座', en: 'Octans', season: '秋', popular: 1, desc: '天の南極を含む星座。航海用測角器の八分儀に由来します。' },
-    Oph: { ja: 'へびつかい座', en: 'Ophiuchus', season: '夏', popular: 4, desc: '夏の南の空を広く占める医神アスクレピオスの星座。太陽が通過する13番目の星座でもあります。' },
-    Ori: { ja: 'オリオン座', en: 'Orion', season: '冬', popular: 5, desc: 'ベテルギウス、リゲル、中央の三つ星が際立つ全天屈指の人気星座。オリオン大星雲（M42）は必見です。' },
-    Pav: { ja: 'くじゃく座', en: 'Pavo', season: '夏', popular: 2, desc: '南天に広がる孔雀の星座。2等星ピーコックが輝きます。' },
-    Peg: { ja: 'ペガスス座', en: 'Pegasus', season: '秋', popular: 5, desc: '「秋の四辺形（ペガススの大四辺形）」が目印。秋の星座探しの起点になります。' },
-    Per: { ja: 'ペルセウス座', en: 'Perseus', season: '秋', popular: 5, desc: '秋の天の川に横たわる英雄の星座。食変光星アルゴルや二重星団、夏の流星群で有名です。' },
-    Phe: { ja: 'ほうおう座', en: 'Phoenix', season: '秋', popular: 2, desc: '秋の南の低い空に輝く不死鳥（フェニックス）の星座です。' },
-    Pic: { ja: 'がか座', en: 'Pictor', season: '冬', popular: 1, desc: 'カノープスの北側にある画家のイーゼル（画架）を表す星座です。' },
-    Psc: { ja: 'うお座', en: 'Pisces', season: '秋', popular: 4, desc: '黄道十二星座のひとつ。リボンで結ばれた2匹の魚が秋の四辺形を囲みます。' },
-    PsA: { ja: 'みなみのうお座', en: 'Piscis Austrinus', season: '秋', popular: 4, desc: '秋の唯一の1等星フォーマルハウトが輝く星座。みずがめ座から注ぐ水を飲む魚です。' },
-    Pup: { ja: 'とも座', en: 'Puppis', season: '冬', popular: 3, desc: 'アルゴ船の船尾にあたる星座。冬の天の川が通り散開星団が密集しています。' },
-    Pyx: { ja: 'らしんばん座', en: 'Pyxis', season: '春', popular: 1, desc: 'アルゴ船の甲板上に置かれた羅針盤の星座です。' },
-    Ret: { ja: 'レチクル座', en: 'Reticulum', season: '冬', popular: 1, desc: '望遠鏡の十字線（レチクル）を表す南天の小さなひし形の星座です。' },
-    Sge: { ja: 'や座', en: 'Sagitta', season: '夏', popular: 3, desc: 'わし座とはくちょう座の間を飛ぶ、本物の矢のようにくっきりした小さな星座です。' },
-    Sgr: { ja: 'いて座', en: 'Sagittarius', season: '夏', popular: 5, desc: '天の川の中心方向にある夏の代表星座。「南斗六星」やティーポットの形がよく分かります。' },
-    Sco: { ja: 'さそり座', en: 'Scorpius', season: '夏', popular: 5, desc: '赤い1等星アンタレスから釣り針状に伸びるS字が圧巻の夏の主役星座です。' },
-    Scl: { ja: 'ちょうこくしつ座', en: 'Sculptor', season: '秋', popular: 1, desc: 'フォーマルハウトの東側にある星座。銀河系の南極が位置しています。' },
-    Sct: { ja: 'たて座', en: 'Scutum', season: '夏', popular: 2, desc: 'わし座といて座の間の濃い天の川の中にある小さな星座。野鴨星団（M11）が有名です。' },
-    Ser: { ja: 'へび座', en: 'Serpens', season: '夏', popular: 3, desc: 'へびつかい座によって頭と尾の2つに分断されている、全88星座唯一の分割星座です。' },
-    Sex: { ja: 'ろくぶんぎ座', en: 'Sextans', season: '春', popular: 1, desc: 'しし座の足元の暗い領域にある観測機器・六分儀の星座です。' },
-    Tau: { ja: 'おうし座', en: 'Taurus', season: '冬', popular: 5, desc: '赤いアルデバラン、V字のヒアデス星団、そして「すばる（プレアデス星団）」が輝く冬の宝石箱です。' },
-    Tel: { ja: 'ぼうえんきょう座', en: 'Telescopium', season: '夏', popular: 1, desc: 'いて座の南にある天体望遠鏡の星座です。' },
-    Tri: { ja: 'さんかく座', en: 'Triangulum', season: '秋', popular: 3, desc: 'アンドロメダ座の南に寄り添う鋭い三角形。さんかく座銀河（M33）があります。' },
-    TrA: { ja: 'みなみのさんかく座', en: 'Triangulum Australe', season: '夏', popular: 2, desc: '南天で3つの星が端正な三角形を描く目立つ星座です。' },
-    Tuc: { ja: 'きょしちょう座', en: 'Tucana', season: '秋', popular: 2, desc: '南天の星座。小マゼラン雲と壮麗な球状星団（きょしちょう座47）を含みます。' },
-    UMa: { ja: 'おおぐま座', en: 'Ursa Major', season: '春', popular: 5, desc: '有名な「北斗七星」を背中に持つ北天の代表星座。春から夏にかけて空高く昇ります。' },
-    UMi: { ja: 'こぐま座', en: 'Ursa Minor', season: '夏', popular: 4, desc: '尾の先端に北極星（ポラリス）が輝く小ひしゃくの星座。一年中北の空に見えます。' },
-    Vel: { ja: 'ほ座', en: 'Vela', season: '春', popular: 3, desc: 'アルゴ船の帆の部分。春の南の低い空で天の川沿いに広がります。' },
-    Vir: { ja: 'おとめ座', en: 'Virgo', season: '春', popular: 5, desc: '全天第2位の面積を持つ春の星座。1等星スピカと無数の銀河が集まるおとめ座銀河団が見どころです。' },
-    Vol: { ja: 'とびうお座', en: 'Volans', season: '冬', popular: 1, desc: '大マゼラン雲の北側に位置するトビウオの星座です。' },
-    Vul: { ja: 'こぎつね座', en: 'Vulpecula', season: '夏', popular: 2, desc: 'はくちょう座とや座の間にある小さな星座。亜鈴状星雲（M27）が人気です。' }
+ "CITIES": [
+  {
+   "name": "東京",
+   "lat": 35.6762,
+   "lon": 139.6503
+  },
+  {
+   "name": "札幌",
+   "lat": 43.0618,
+   "lon": 141.3545
+  },
+  {
+   "name": "仙台",
+   "lat": 38.2682,
+   "lon": 140.8694
+  },
+  {
+   "name": "名古屋",
+   "lat": 35.1815,
+   "lon": 136.9066
+  },
+  {
+   "name": "大阪",
+   "lat": 34.6937,
+   "lon": 135.5023
+  },
+  {
+   "name": "広島",
+   "lat": 34.3853,
+   "lon": 132.4553
+  },
+  {
+   "name": "福岡",
+   "lat": 33.5902,
+   "lon": 130.4017
+  },
+  {
+   "name": "那覇",
+   "lat": 26.2124,
+   "lon": 127.6809
+  },
+  {
+   "name": "石垣島",
+   "lat": 24.3407,
+   "lon": 124.1556
   }
+ ],
+ "PLANETS": [
+  {
+   "id": "Sun",
+   "ja": "太陽",
+   "en": "Sun",
+   "color": "#ffdf6b",
+   "size": 11,
+   "desc": "地球に最も近い恒星。昼間の空を照らし、季節や星座の見頃を決める基準となります。"
+  },
+  {
+   "id": "Moon",
+   "ja": "月",
+   "en": "Moon",
+   "color": "#f2f0df",
+   "size": 10,
+   "desc": "地球唯一の衛星。約29.5日周期で満ち欠けを繰り返し、月明かりの強さが星の見え方に大きく影響します。"
+  },
+  {
+   "id": "Mercury",
+   "ja": "水星",
+   "en": "Mercury",
+   "color": "#c8c4bc",
+   "size": 5.5,
+   "desc": "太陽系最内周の惑星。太陽の近くにしか離れないため、明け方や夕方の低い空でしか見られません。"
+  },
+  {
+   "id": "Venus",
+   "ja": "金星",
+   "en": "Venus",
+   "color": "#fff3c4",
+   "size": 8,
+   "desc": "「宵の明星」「明けの明星」として圧倒的な明るさで輝く惑星。分厚い二酸化炭素の大気に覆われています。"
+  },
+  {
+   "id": "Mars",
+   "ja": "火星",
+   "en": "Mars",
+   "color": "#ff7d54",
+   "size": 6.5,
+   "desc": "酸化鉄を含む大地により赤く輝く惑星。約2年2か月ごとに地球へ接近し明るく目立ちます。"
+  },
+  {
+   "id": "Jupiter",
+   "ja": "木星",
+   "en": "Jupiter",
+   "color": "#f5d2a4",
+   "size": 8,
+   "desc": "太陽系最大のガス惑星。双眼鏡でも周囲を回る4つのガリレオ衛星を観察できます。"
+  },
+  {
+   "id": "Saturn",
+   "ja": "土星",
+   "en": "Saturn",
+   "color": "#ebd498",
+   "size": 7.5,
+   "desc": "氷と岩でできた美しい環を持つ惑星。落ち着いたクリーム色の輝きが特徴です。"
+  },
+  {
+   "id": "Uranus",
+   "ja": "天王星",
+   "en": "Uranus",
+   "color": "#9de5f0",
+   "size": 5,
+   "desc": "青緑色に輝く氷の巨大惑星。自転軸がほぼ横倒しになって公転しています。"
+  },
+  {
+   "id": "Neptune",
+   "ja": "海王星",
+   "en": "Neptune",
+   "color": "#5c8cff",
+   "size": 5,
+   "desc": "太陽系最外周の惑星。深い青色をしており、双眼鏡や望遠鏡で探す対象です。"
+  }
+ ],
+ "METEOR_SHOWERS": [
+  {
+   "id": "met_qua",
+   "ja": "しぶんぎ座流星群",
+   "en": "Quadrantids",
+   "peakMonth": 1,
+   "peakDay": 4,
+   "ra": 15.33,
+   "dec": 49,
+   "zhr": "最大120個/時",
+   "desc": "三大流星群のひとつ。極大の時間が数時間と短いものの、タイミングが合えば非常に活発に出現します。"
+  },
+  {
+   "id": "met_lyr",
+   "ja": "こと座流星群",
+   "en": "Lyrids",
+   "peakMonth": 4,
+   "peakDay": 22,
+   "ra": 18.07,
+   "dec": 34,
+   "zhr": "約18個/時",
+   "desc": "記録に残る最古級の流星群。明るい火球が流れることがあります。"
+  },
+  {
+   "id": "met_eta",
+   "ja": "みずがめ座η流星群",
+   "en": "Eta Aquariids",
+   "peakMonth": 5,
+   "peakDay": 6,
+   "ra": 22.53,
+   "dec": -1,
+   "zhr": "約50個/時",
+   "desc": "ハレー彗星を母天体とする流星群。日本では明け方前の東の空で長い経路の流星が見られます。"
+  },
+  {
+   "id": "met_sda",
+   "ja": "みずがめ座δ南流星群",
+   "en": "Southern Delta Aquariids",
+   "peakMonth": 7,
+   "peakDay": 30,
+   "ra": 22.67,
+   "dec": -16,
+   "zhr": "約25個/時",
+   "desc": "夏の夜半から明け方にかけて見やすい流星群。ペルセウス座流星群の初期活動と重なります。"
+  },
+  {
+   "id": "met_per",
+   "ja": "ペルセウス座流星群",
+   "en": "Perseids",
+   "peakMonth": 8,
+   "peakDay": 13,
+   "ra": 3.2,
+   "dec": 58,
+   "zhr": "最大100個/時",
+   "desc": "三大流星群のひとつ。お盆時期で観察しやすく、明るく痕を残す流星が多いのが魅力です。"
+  },
+  {
+   "id": "met_ori",
+   "ja": "オリオン座流星群",
+   "en": "Orionids",
+   "peakMonth": 10,
+   "peakDay": 21,
+   "ra": 6.33,
+   "dec": 16,
+   "zhr": "約20個/時",
+   "desc": "ハレー彗星由来の秋の流星群。速度が速く、明るい流星が出やすい特徴があります。"
+  },
+  {
+   "id": "met_leo",
+   "ja": "しし座流星群",
+   "en": "Leonids",
+   "peakMonth": 11,
+   "peakDay": 17,
+   "ra": 10.13,
+   "dec": 22,
+   "zhr": "約15個/時",
+   "desc": "約33年周期で大出現を起こすことで有名な流星群。非常に速い速度で夜空を駆け抜けます。"
+  },
+  {
+   "id": "met_gem",
+   "ja": "ふたご座流星群",
+   "en": "Geminids",
+   "peakMonth": 12,
+   "peakDay": 14,
+   "ra": 7.47,
+   "dec": 33,
+   "zhr": "最大120個/時",
+   "desc": "三大流星群の中でも毎年安定して最も多くの流星が見られる群。宵の口から一晩中楽しめます。"
+  },
+  {
+   "id": "met_urs",
+   "ja": "こぐま座流星群",
+   "en": "Ursids",
+   "peakMonth": 12,
+   "peakDay": 22,
+   "ra": 14.47,
+   "dec": 76,
+   "zhr": "約10個/時",
+   "desc": "冬至のころに北極星付近から放射状に流れる流星群です。"
+  }
+ ],
+ "BRIGHT_STARS": [
+  {
+   "id": "star_sirius",
+   "ja": "シリウス",
+   "en": "Sirius (α CMa)",
+   "ra": 6.7525,
+   "dec": -16.7161,
+   "mag": -1.46,
+   "dist": "8.6光年",
+   "constId": "CMa",
+   "desc": "全天で最も明るい恒星。冬の大三角を形づくり、青白く鋭い光を放ちます。"
+  },
+  {
+   "id": "star_canopus",
+   "ja": "カノープス",
+   "en": "Canopus (α Car)",
+   "ra": 6.3992,
+   "dec": -52.6957,
+   "mag": -0.74,
+   "dist": "310光年",
+   "constId": "Car",
+   "desc": "全天で2番目に明るい星。本州では南の地平線すれすれに見え、「見ると長生きする（南極老人星）」と伝えられます。"
+  },
+  {
+   "id": "star_arcturus",
+   "ja": "アルクトゥルス",
+   "en": "Arcturus (α Boo)",
+   "ra": 14.261,
+   "dec": 19.1824,
+   "mag": -0.05,
+   "dist": "37光年",
+   "constId": "Boo",
+   "desc": "春の大曲線をたどると見つかるオレンジ色の巨星。北天で最も明るい恒星です。"
+  },
+  {
+   "id": "star_vega",
+   "ja": "ベガ（織姫星）",
+   "en": "Vega (α Lyr)",
+   "ra": 18.6156,
+   "dec": 38.7837,
+   "mag": 0.03,
+   "dist": "25光年",
+   "constId": "Lyr",
+   "desc": "七夕の織姫星として親しまれる青白い星。夏の大三角の頂点であり、等級の基準星でもあります。"
+  },
+  {
+   "id": "star_capella",
+   "ja": "カペラ",
+   "en": "Capella (α Aur)",
+   "ra": 5.2782,
+   "dec": 45.998,
+   "mag": 0.08,
+   "dist": "43光年",
+   "constId": "Aur",
+   "desc": "冬のダイヤモンドの北端で温かな黄金色に輝く星。実際には連星系です。"
+  },
+  {
+   "id": "star_rigel",
+   "ja": "リゲル",
+   "en": "Rigel (β Ori)",
+   "ra": 5.2423,
+   "dec": -8.2016,
+   "mag": 0.13,
+   "dist": "860光年",
+   "constId": "Ori",
+   "desc": "オリオン座の足元で青白く輝く超巨星。太陽の数万倍の明るさを持ちます。"
+  },
+  {
+   "id": "star_procyon",
+   "ja": "プロキオン",
+   "en": "Procyon (α CMi)",
+   "ra": 7.655,
+   "dec": 5.225,
+   "mag": 0.34,
+   "dist": "11.5光年",
+   "constId": "CMi",
+   "desc": "こいぬ座の1等星。シリウス、ベテルギウスとともに冬の大三角を作ります。"
+  },
+  {
+   "id": "star_betelgeuse",
+   "ja": "ベテルギウス",
+   "en": "Betelgeuse (α Ori)",
+   "ra": 5.9195,
+   "dec": 7.4071,
+   "mag": 0.42,
+   "dist": "550光年",
+   "constId": "Ori",
+   "desc": "オリオン座の肩で赤く輝く赤色超巨星。寿命が近く、将来超新星爆発を起こすと考えられています。"
+  },
+  {
+   "id": "star_altair",
+   "ja": "アルタイル（彦星）",
+   "en": "Altair (α Aql)",
+   "ra": 19.8464,
+   "dec": 8.8683,
+   "mag": 0.76,
+   "dist": "16.7光年",
+   "constId": "Aql",
+   "desc": "七夕の彦星。天の川を挟んでベガと向き合い、高速で自転しているため少し扁平な形をしています。"
+  },
+  {
+   "id": "star_aldebaran",
+   "ja": "アルデバラン",
+   "en": "Aldebaran (α Tau)",
+   "ra": 4.5987,
+   "dec": 16.5093,
+   "mag": 0.86,
+   "dist": "65光年",
+   "constId": "Tau",
+   "desc": "おうし座の赤い目にあたる1等星。オリオンの三つ星を西へ延長すると見つかります。"
+  },
+  {
+   "id": "star_antares",
+   "ja": "アンタレス",
+   "en": "Antares (α Sco)",
+   "ra": 16.4901,
+   "dec": -26.432,
+   "mag": 0.96,
+   "dist": "550光年",
+   "constId": "Sco",
+   "desc": "さそり座の心臓で赤く燃える超巨星。「火星（アレス）に対抗するもの」という意味を持ちます。"
+  },
+  {
+   "id": "star_spica",
+   "ja": "スピカ",
+   "en": "Spica (α Vir)",
+   "ra": 13.4199,
+   "dec": -11.1613,
+   "mag": 0.97,
+   "dist": "250光年",
+   "constId": "Vir",
+   "desc": "おとめ座の1等星。真珠星とも呼ばれ、春の大曲線の先で純白〜青白く輝きます。"
+  },
+  {
+   "id": "star_pollux",
+   "ja": "ポルックス",
+   "en": "Pollux (β Gem)",
+   "ra": 7.7553,
+   "dec": 28.0262,
+   "mag": 1.14,
+   "dist": "34光年",
+   "constId": "Gem",
+   "desc": "ふたご座の弟の頭にあたるオレンジ色の星。隣の兄カストルと仲良く並んでいます。"
+  },
+  {
+   "id": "star_fomalhaut",
+   "ja": "フォーマルハウト",
+   "en": "Fomalhaut (α PsA)",
+   "ra": 22.9608,
+   "dec": -29.6222,
+   "mag": 1.16,
+   "dist": "25光年",
+   "constId": "PsA",
+   "desc": "「秋の南の一つ星」として知られるみなみのうお座の1等星。明るい星が少ない秋の空の目印です。"
+  },
+  {
+   "id": "star_deneb",
+   "ja": "デネブ",
+   "en": "Deneb (α Cyg)",
+   "ra": 20.6905,
+   "dec": 45.2803,
+   "mag": 1.25,
+   "dist": "2600光年",
+   "constId": "Cyg",
+   "desc": "はくちょう座の尾に位置する超巨星。非常に遠いながらも夏の大三角の一角として輝きます。"
+  },
+  {
+   "id": "star_regulus",
+   "ja": "レグルス",
+   "en": "Regulus (α Leo)",
+   "ra": 10.1395,
+   "dec": 11.9672,
+   "mag": 1.35,
+   "dist": "79光年",
+   "constId": "Leo",
+   "desc": "しし座の胸に輝く青白い1等星。「小さな王」を意味し、黄道のほぼ真上に位置します。"
+  },
+  {
+   "id": "star_castor",
+   "ja": "カストル",
+   "en": "Castor (α Gem)",
+   "ra": 7.5767,
+   "dec": 31.8883,
+   "mag": 1.58,
+   "dist": "51光年",
+   "constId": "Gem",
+   "desc": "ふたご座の兄の星。実際には6つの恒星が重力で結びついた六重連星系です。"
+  },
+  {
+   "id": "star_bellatrix",
+   "ja": "ベラトリックス",
+   "en": "Bellatrix (γ Ori)",
+   "ra": 5.4189,
+   "dec": 6.3497,
+   "mag": 1.64,
+   "dist": "250光年",
+   "constId": "Ori",
+   "desc": "オリオン座の左肩に輝く青白い星。「女戦士」を意味します。"
+  },
+  {
+   "id": "star_alnilam",
+   "ja": "アルニラム",
+   "en": "Alnilam (ε Ori)",
+   "ra": 5.6036,
+   "dec": -1.2019,
+   "mag": 1.69,
+   "dist": "2000光年",
+   "constId": "Ori",
+   "desc": "オリオン座の三つ星の中央に輝く青色超巨星です。"
+  },
+  {
+   "id": "star_dubhe",
+   "ja": "ドゥーベ",
+   "en": "Dubhe (α UMa)",
+   "ra": 11.0621,
+   "dec": 61.751,
+   "mag": 1.79,
+   "dist": "123光年",
+   "constId": "UMa",
+   "desc": "北斗七星のひしゃくの先端にある星。メラクと結んで5倍伸ばすと北極星が見つかります。"
+  },
+  {
+   "id": "star_polaris",
+   "ja": "北極星（ポラリス）",
+   "en": "Polaris (α UMi)",
+   "ra": 2.5303,
+   "dec": 89.2641,
+   "mag": 1.98,
+   "dist": "430光年",
+   "constId": "UMi",
+   "desc": "天の北極にほぼ一致する星。一晩中ほとんど動かず、真北と観測地の緯度を教えてくれます。"
+  },
+  {
+   "id": "star_denebola",
+   "ja": "デネボラ",
+   "en": "Denebola (β Leo)",
+   "ra": 11.8177,
+   "dec": 14.5721,
+   "mag": 2.14,
+   "dist": "36光年",
+   "constId": "Leo",
+   "desc": "しし座の尻尾の星。アルクトゥルス、スピカと春の大三角を作ります。"
+  },
+  {
+   "id": "star_algol",
+   "ja": "アルゴル",
+   "en": "Algol (β Per)",
+   "ra": 3.1361,
+   "dec": 40.9556,
+   "mag": 2.12,
+   "dist": "90光年",
+   "constId": "Per",
+   "desc": "メドゥーサの目にあたる星。約2.9日周期で明るさが変わる代表的な食変光星です。"
+  },
+  {
+   "id": "star_mizar",
+   "ja": "ミザール",
+   "en": "Mizar (ζ UMa)",
+   "ra": 13.3988,
+   "dec": 54.9254,
+   "mag": 2.23,
+   "dist": "83光年",
+   "constId": "UMa",
+   "desc": "北斗七星の柄の端から2番目の星。すぐそばのアルコルと肉眼二重星をなします。"
+  },
+  {
+   "id": "star_albireo",
+   "ja": "アルビレオ",
+   "en": "Albireo (β Cyg)",
+   "ra": 19.512,
+   "dec": 27.9597,
+   "mag": 3.05,
+   "dist": "430光年",
+   "constId": "Cyg",
+   "desc": "はくちょう座のくちばし。望遠鏡で見ると金色とサファイアブルーの美しい二重星に分かれます。"
+  }
+ ],
+ "CONSTELLATIONS": {
+  "And": {
+   "ja": "アンドロメダ座",
+   "en": "Andromeda",
+   "season": "秋",
+   "popular": 4,
+   "desc": "エチオピア王女アンドロメダの星座。肉眼でも淡い雲のように見えるM31アンドロメダ銀河が有名です。"
+  },
+  "Ant": {
+   "ja": "ポンプ座",
+   "en": "Antlia",
+   "season": "春",
+   "popular": 1,
+   "desc": "南の低い空にある小さな星座。18世紀に空気ポンプをかたどって作られました。"
+  },
+  "Aps": {
+   "ja": "ふうちょう座",
+   "en": "Apus",
+   "season": "夏",
+   "popular": 1,
+   "desc": "天の南極近くにある南天の星座。美しい極楽鳥（風鳥）の姿を描いています。"
+  },
+  "Aqr": {
+   "ja": "みずがめ座",
+   "en": "Aquarius",
+   "season": "秋",
+   "popular": 4,
+   "desc": "黄道十二星座のひとつ。美少年ガニメデスが神々の酒を注ぐ水瓶を抱えた姿を表します。"
+  },
+  "Aql": {
+   "ja": "わし座",
+   "en": "Aquila",
+   "season": "夏",
+   "popular": 5,
+   "desc": "七夕の彦星アルタイルが輝く夏の代表星座。天の川の上を翼を広げて飛ぶ鷲の姿です。"
+  },
+  "Ara": {
+   "ja": "さいだん座",
+   "en": "Ara",
+   "season": "夏",
+   "popular": 2,
+   "desc": "さそり座の尾の南に位置する星座。神々が勝利を誓った祭壇をかたどっています。"
+  },
+  "Ari": {
+   "ja": "おひつじ座",
+   "en": "Aries",
+   "season": "秋",
+   "popular": 4,
+   "desc": "黄道十二星座の筆頭。金色の毛皮を持ち空を飛んだ羊の伝説に由来します。"
+  },
+  "Aur": {
+   "ja": "ぎょしゃ座",
+   "en": "Auriga",
+   "season": "冬",
+   "popular": 5,
+   "desc": "明るい1等星カペラを持つ五角形の星座。冬の天の川沿いに散開星団が豊富です。"
+  },
+  "Boo": {
+   "ja": "うしかい座",
+   "en": "Boötes",
+   "season": "春",
+   "popular": 5,
+   "desc": "オレンジ色の1等星アルクトゥルスが目印。のし袋やネクタイのような形をしています。"
+  },
+  "Cae": {
+   "ja": "ちょうこくぐ座",
+   "en": "Caelum",
+   "season": "冬",
+   "popular": 1,
+   "desc": "オリオン座の南西にある暗い星座。彫刻家が使うノミを表しています。"
+  },
+  "Cam": {
+   "ja": "きりん座",
+   "en": "Camelopardalis",
+   "season": "冬",
+   "popular": 2,
+   "desc": "北極星の近くを占める大きな星座ですが、4等星以下の淡い星々で構成されます。"
+  },
+  "Cnc": {
+   "ja": "かに座",
+   "en": "Cancer",
+   "season": "春",
+   "popular": 4,
+   "desc": "黄道十二星座のひとつ。中央に双眼鏡で見事な「プレセペ星団（M44）」を抱えています。"
+  },
+  "CVn": {
+   "ja": "りょうけん座",
+   "en": "Canes Venatici",
+   "season": "春",
+   "popular": 2,
+   "desc": "北斗七星の柄の南に位置する星座。子持ち銀河（M51）などの銀河観察の名所です。"
+  },
+  "CMa": {
+   "ja": "おおいぬ座",
+   "en": "Canis Major",
+   "season": "冬",
+   "popular": 5,
+   "desc": "全天一明るい星シリウスが輝く星座。オリオンの猟犬が駆ける姿がよく分かります。"
+  },
+  "CMi": {
+   "ja": "こいぬ座",
+   "en": "Canis Minor",
+   "season": "冬",
+   "popular": 4,
+   "desc": "1等星プロキオンと3等星の2つで結ばれる愛らしい星座。冬の大三角の一角です。"
+  },
+  "Cap": {
+   "ja": "やぎ座",
+   "en": "Capricornus",
+   "season": "秋",
+   "popular": 4,
+   "desc": "黄道十二星座のひとつ。上半身が山羊、下半身が魚の姿で大きな逆三角形を作ります。"
+  },
+  "Car": {
+   "ja": "りゅうこつ座",
+   "en": "Carina",
+   "season": "冬",
+   "popular": 3,
+   "desc": "巨大なアルゴ船の竜骨部分。全天第2位の輝星カノープスを含みます。"
+  },
+  "Cas": {
+   "ja": "カシオペヤ座",
+   "en": "Cassiopeia",
+   "season": "秋",
+   "popular": 5,
+   "desc": "北の空にW字（またはM字）を描くおなじみの星座。北極星を探す目印になります。"
+  },
+  "Cen": {
+   "ja": "ケンタウルス座",
+   "en": "Centaurus",
+   "season": "春",
+   "popular": 3,
+   "desc": "南天の大星座。太陽系に最も近い恒星プロキシマや巨大な球状星団ω星団があります。"
+  },
+  "Cep": {
+   "ja": "ケフェウス座",
+   "en": "Cepheus",
+   "season": "秋",
+   "popular": 3,
+   "desc": "将棋の駒（五角形）のような形をした北天の星座。エチオピア王ケフェウスの姿です。"
+  },
+  "Cet": {
+   "ja": "くじら座",
+   "en": "Cetus",
+   "season": "秋",
+   "popular": 3,
+   "desc": "秋の南の空に広がる大星座。明るさが大きく変わる変光星ミラが有名です。"
+  },
+  "Cha": {
+   "ja": "カメレオン座",
+   "en": "Chamaeleon",
+   "season": "春",
+   "popular": 1,
+   "desc": "天の南極近くにひっそりと並ぶ小さな南天星座です。"
+  },
+  "Cir": {
+   "ja": "コンパス座",
+   "en": "Circinus",
+   "season": "夏",
+   "popular": 1,
+   "desc": "南天の天の川沿いにある小さな星座。製図用のコンパスをかたどっています。"
+  },
+  "Col": {
+   "ja": "はと座",
+   "en": "Columba",
+   "season": "冬",
+   "popular": 2,
+   "desc": "おおいぬ座の西隣にある星座。ノアの方舟やアルゴ船の伝説の鳩に由来します。"
+  },
+  "Com": {
+   "ja": "かみのけ座",
+   "en": "Coma Berenices",
+   "season": "春",
+   "popular": 3,
+   "desc": "淡い星が柔らかく集まる星座。王妃ベレニケの美しい髪を象徴し、銀河団の宝庫です。"
+  },
+  "CrA": {
+   "ja": "みなみのかんむり座",
+   "en": "Corona Australis",
+   "season": "夏",
+   "popular": 2,
+   "desc": "いて座の足元で小さな弧を描く可愛らしい星座です。"
+  },
+  "CrB": {
+   "ja": "かんむり座",
+   "en": "Corona Borealis",
+   "season": "夏",
+   "popular": 4,
+   "desc": "うしかい座の東に半円状に並ぶ優美な星座。アリアドネの宝石の冠を表します。"
+  },
+  "Crv": {
+   "ja": "からす座",
+   "en": "Corvus",
+   "season": "春",
+   "popular": 3,
+   "desc": "おとめ座のスピカの南西に並ぶいびつな台形の4つ星。春の南の空で意外と目立ちます。"
+  },
+  "Crt": {
+   "ja": "コップ座",
+   "en": "Crater",
+   "season": "春",
+   "popular": 2,
+   "desc": "からす座の西隣にある杯の形の星座。アポロンの聖杯をかたどっています。"
+  },
+  "Cru": {
+   "ja": "みなみじゅうじ座",
+   "en": "Crux",
+   "season": "春",
+   "popular": 5,
+   "desc": "全88星座の中で最小ながら最も有名な南天の星座。沖縄・石垣島など南日本で水平線上に現れます。"
+  },
+  "Cyg": {
+   "ja": "はくちょう座",
+   "en": "Cygnus",
+   "season": "夏",
+   "popular": 5,
+   "desc": "天の川の中を飛ぶ巨大な十字（北十字）。1等星デネブとくちばしの二重星アルビレオが見どころです。"
+  },
+  "Del": {
+   "ja": "いるか座",
+   "en": "Delphinus",
+   "season": "夏",
+   "popular": 4,
+   "desc": "わし座の東に寄り添う小さなひし形の星座。夜空を跳ねるイルカのように愛らしい形です。"
+  },
+  "Dor": {
+   "ja": "かじき座",
+   "en": "Dorado",
+   "season": "冬",
+   "popular": 2,
+   "desc": "南天の星座。大マゼラン雲の大部分がこの星座の領域にあります。"
+  },
+  "Dra": {
+   "ja": "りゅう座",
+   "en": "Draco",
+   "season": "夏",
+   "popular": 3,
+   "desc": "北極星を取り巻くように長くうねる星座。黄金のリンゴを守った竜ラドンの姿です。"
+  },
+  "Equ": {
+   "ja": "こうま座",
+   "en": "Equuleus",
+   "season": "秋",
+   "popular": 1,
+   "desc": "全天で2番目に小さな星座。ペガスス座のすぐ西隣にあります。"
+  },
+  "Eri": {
+   "ja": "エリダヌス座",
+   "en": "Eridanus",
+   "season": "冬",
+   "popular": 3,
+   "desc": "オリオン座のリゲルのそばから南の空へと長く蛇行する大河の星座です。"
+  },
+  "For": {
+   "ja": "ろ座",
+   "en": "Fornax",
+   "season": "秋",
+   "popular": 1,
+   "desc": "秋の南の空にある化学実験用の炉の星座。ハッブル超深宇宙領域で知られます。"
+  },
+  "Gem": {
+   "ja": "ふたご座",
+   "en": "Gemini",
+   "season": "冬",
+   "popular": 5,
+   "desc": "カストルとポルックスの2つの輝星が並ぶ冬の代表星座。12月のふたご座流星群の放射点です。"
+  },
+  "Gru": {
+   "ja": "つる座",
+   "en": "Grus",
+   "season": "秋",
+   "popular": 2,
+   "desc": "秋の南の低い空に翼を広げる鶴の星座。2等星アルナイルが印象的です。"
+  },
+  "Her": {
+   "ja": "ヘルクレス座",
+   "en": "Hercules",
+   "season": "夏",
+   "popular": 4,
+   "desc": "ギリシャ神話最強の英雄の星座。北天最大の球状星団M13は双眼鏡でも見応えがあります。"
+  },
+  "Hor": {
+   "ja": "とけい座",
+   "en": "Horologium",
+   "season": "冬",
+   "popular": 1,
+   "desc": "エリダヌス座の南にある振り子時計の星座です。"
+  },
+  "Hya": {
+   "ja": "うみへび座",
+   "en": "Hydra",
+   "season": "春",
+   "popular": 3,
+   "desc": "全88星座の中で最大の面積と長さを持つ大星座。春の南の空を東西に横切ります。"
+  },
+  "Hyi": {
+   "ja": "みずへび座",
+   "en": "Hydrus",
+   "season": "秋",
+   "popular": 1,
+   "desc": "大小マゼラン雲の間に位置する南天の星座です。"
+  },
+  "Ind": {
+   "ja": "インディアン座",
+   "en": "Indus",
+   "season": "秋",
+   "popular": 1,
+   "desc": "南の空にある星座。大航海時代に先住民の姿から名付けられました。"
+  },
+  "Lac": {
+   "ja": "とかげ座",
+   "en": "Lacerta",
+   "season": "秋",
+   "popular": 2,
+   "desc": "はくちょう座とアンドロメダ座の間、天の川沿いにジグザグと並ぶ小さな星座です。"
+  },
+  "Leo": {
+   "ja": "しし座",
+   "en": "Leo",
+   "season": "春",
+   "popular": 5,
+   "desc": "1等星レグルスと、「？」を裏返した形の「ししの大がま」で知られる春の主役星座です。"
+  },
+  "LMi": {
+   "ja": "こじし座",
+   "en": "Leo Minor",
+   "season": "春",
+   "popular": 1,
+   "desc": "おおぐま座としし座の隙間に置かれた控えめな星座です。"
+  },
+  "Lep": {
+   "ja": "うさぎ座",
+   "en": "Lepus",
+   "season": "冬",
+   "popular": 3,
+   "desc": "オリオン座の足元にひっそりと寄り添う可愛らしい星座です。"
+  },
+  "Lib": {
+   "ja": "てんびん座",
+   "en": "Libra",
+   "season": "夏",
+   "popular": 4,
+   "desc": "黄道十二星座のひとつ。正義の女神アストライアが持つ善悪を量る天秤です。"
+  },
+  "Lup": {
+   "ja": "おおかみ座",
+   "en": "Lupus",
+   "season": "夏",
+   "popular": 2,
+   "desc": "さそり座の西隣、南の低い空に広がる星座です。"
+  },
+  "Lyn": {
+   "ja": "やまねこ座",
+   "en": "Lynx",
+   "season": "冬",
+   "popular": 2,
+   "desc": "「ヤマネコのように鋭い目でないと見つけられない」ほど暗い星が集まる星座です。"
+  },
+  "Lyr": {
+   "ja": "こと座",
+   "en": "Lyra",
+   "season": "夏",
+   "popular": 5,
+   "desc": "七夕の織姫星ベガと小さな平行四辺形からなる夏の代表星座。環状星雲M57があります。"
+  },
+  "Men": {
+   "ja": "テーブルさん座",
+   "en": "Mensa",
+   "season": "冬",
+   "popular": 1,
+   "desc": "南アフリカのテーブルマウンテンにちなんで名付けられた南天星座です。"
+  },
+  "Mic": {
+   "ja": "けんびきょう座",
+   "en": "Microscopium",
+   "season": "秋",
+   "popular": 1,
+   "desc": "やぎ座の南にある小さな星座。顕微鏡をかたどっています。"
+  },
+  "Mon": {
+   "ja": "いっかくじゅう座",
+   "en": "Monoceros",
+   "season": "冬",
+   "popular": 3,
+   "desc": "冬の大三角の内側に広がるユニコーンの星座。バラ星雲など美しい星雲が隠れています。"
+  },
+  "Mus": {
+   "ja": "はえ座",
+   "en": "Musca",
+   "season": "春",
+   "popular": 1,
+   "desc": "みなみじゅうじ座のすぐ南に並ぶ小さな星座です。"
+  },
+  "Nor": {
+   "ja": "じょうぎ座",
+   "en": "Norma",
+   "season": "夏",
+   "popular": 1,
+   "desc": "さそり座の南の天の川の中に位置する大工定規の星座です。"
+  },
+  "Oct": {
+   "ja": "はちぶんぎ座",
+   "en": "Octans",
+   "season": "秋",
+   "popular": 1,
+   "desc": "天の南極を含む星座。航海用測角器の八分儀に由来します。"
+  },
+  "Oph": {
+   "ja": "へびつかい座",
+   "en": "Ophiuchus",
+   "season": "夏",
+   "popular": 4,
+   "desc": "夏の南の空を広く占める医神アスクレピオスの星座。太陽が通過する13番目の星座でもあります。"
+  },
+  "Ori": {
+   "ja": "オリオン座",
+   "en": "Orion",
+   "season": "冬",
+   "popular": 5,
+   "desc": "ベテルギウス、リゲル、中央の三つ星が際立つ全天屈指の人気星座。オリオン大星雲（M42）は必見です。"
+  },
+  "Pav": {
+   "ja": "くじゃく座",
+   "en": "Pavo",
+   "season": "夏",
+   "popular": 2,
+   "desc": "南天に広がる孔雀の星座。2等星ピーコックが輝きます。"
+  },
+  "Peg": {
+   "ja": "ペガスス座",
+   "en": "Pegasus",
+   "season": "秋",
+   "popular": 5,
+   "desc": "「秋の四辺形（ペガススの大四辺形）」が目印。秋の星座探しの起点になります。"
+  },
+  "Per": {
+   "ja": "ペルセウス座",
+   "en": "Perseus",
+   "season": "秋",
+   "popular": 5,
+   "desc": "秋の天の川に横たわる英雄の星座。食変光星アルゴルや二重星団、夏の流星群で有名です。"
+  },
+  "Phe": {
+   "ja": "ほうおう座",
+   "en": "Phoenix",
+   "season": "秋",
+   "popular": 2,
+   "desc": "秋の南の低い空に輝く不死鳥（フェニックス）の星座です。"
+  },
+  "Pic": {
+   "ja": "がか座",
+   "en": "Pictor",
+   "season": "冬",
+   "popular": 1,
+   "desc": "カノープスの北側にある画家のイーゼル（画架）を表す星座です。"
+  },
+  "Psc": {
+   "ja": "うお座",
+   "en": "Pisces",
+   "season": "秋",
+   "popular": 4,
+   "desc": "黄道十二星座のひとつ。リボンで結ばれた2匹の魚が秋の四辺形を囲みます。"
+  },
+  "PsA": {
+   "ja": "みなみのうお座",
+   "en": "Piscis Austrinus",
+   "season": "秋",
+   "popular": 4,
+   "desc": "秋の唯一の1等星フォーマルハウトが輝く星座。みずがめ座から注ぐ水を飲む魚です。"
+  },
+  "Pup": {
+   "ja": "とも座",
+   "en": "Puppis",
+   "season": "冬",
+   "popular": 3,
+   "desc": "アルゴ船の船尾にあたる星座。冬の天の川が通り散開星団が密集しています。"
+  },
+  "Pyx": {
+   "ja": "らしんばん座",
+   "en": "Pyxis",
+   "season": "春",
+   "popular": 1,
+   "desc": "アルゴ船の甲板上に置かれた羅針盤の星座です。"
+  },
+  "Ret": {
+   "ja": "レチクル座",
+   "en": "Reticulum",
+   "season": "冬",
+   "popular": 1,
+   "desc": "望遠鏡の十字線（レチクル）を表す南天の小さなひし形の星座です。"
+  },
+  "Sge": {
+   "ja": "や座",
+   "en": "Sagitta",
+   "season": "夏",
+   "popular": 3,
+   "desc": "わし座とはくちょう座の間を飛ぶ、本物の矢のようにくっきりした小さな星座です。"
+  },
+  "Sgr": {
+   "ja": "いて座",
+   "en": "Sagittarius",
+   "season": "夏",
+   "popular": 5,
+   "desc": "天の川の中心方向にある夏の代表星座。「南斗六星」やティーポットの形がよく分かります。"
+  },
+  "Sco": {
+   "ja": "さそり座",
+   "en": "Scorpius",
+   "season": "夏",
+   "popular": 5,
+   "desc": "赤い1等星アンタレスから釣り針状に伸びるS字が圧巻の夏の主役星座です。"
+  },
+  "Scl": {
+   "ja": "ちょうこくしつ座",
+   "en": "Sculptor",
+   "season": "秋",
+   "popular": 1,
+   "desc": "フォーマルハウトの東側にある星座。銀河系の南極が位置しています。"
+  },
+  "Sct": {
+   "ja": "たて座",
+   "en": "Scutum",
+   "season": "夏",
+   "popular": 2,
+   "desc": "わし座といて座の間の濃い天の川の中にある小さな星座。野鴨星団（M11）が有名です。"
+  },
+  "Ser": {
+   "ja": "へび座",
+   "en": "Serpens",
+   "season": "夏",
+   "popular": 3,
+   "desc": "へびつかい座によって頭と尾の2つに分断されている、全88星座唯一の分割星座です。"
+  },
+  "Sex": {
+   "ja": "ろくぶんぎ座",
+   "en": "Sextans",
+   "season": "春",
+   "popular": 1,
+   "desc": "しし座の足元の暗い領域にある観測機器・六分儀の星座です。"
+  },
+  "Tau": {
+   "ja": "おうし座",
+   "en": "Taurus",
+   "season": "冬",
+   "popular": 5,
+   "desc": "赤いアルデバラン、V字のヒアデス星団、そして「すばる（プレアデス星団）」が輝く冬の宝石箱です。"
+  },
+  "Tel": {
+   "ja": "ぼうえんきょう座",
+   "en": "Telescopium",
+   "season": "夏",
+   "popular": 1,
+   "desc": "いて座の南にある天体望遠鏡の星座です。"
+  },
+  "Tri": {
+   "ja": "さんかく座",
+   "en": "Triangulum",
+   "season": "秋",
+   "popular": 3,
+   "desc": "アンドロメダ座の南に寄り添う鋭い三角形。さんかく座銀河（M33）があります。"
+  },
+  "TrA": {
+   "ja": "みなみのさんかく座",
+   "en": "Triangulum Australe",
+   "season": "夏",
+   "popular": 2,
+   "desc": "南天で3つの星が端正な三角形を描く目立つ星座です。"
+  },
+  "Tuc": {
+   "ja": "きょしちょう座",
+   "en": "Tucana",
+   "season": "秋",
+   "popular": 2,
+   "desc": "南天の星座。小マゼラン雲と壮麗な球状星団（きょしちょう座47）を含みます。"
+  },
+  "UMa": {
+   "ja": "おおぐま座",
+   "en": "Ursa Major",
+   "season": "春",
+   "popular": 5,
+   "desc": "有名な「北斗七星」を背中に持つ北天の代表星座。春から夏にかけて空高く昇ります。"
+  },
+  "UMi": {
+   "ja": "こぐま座",
+   "en": "Ursa Minor",
+   "season": "夏",
+   "popular": 4,
+   "desc": "尾の先端に北極星（ポラリス）が輝く小ひしゃくの星座。一年中北の空に見えます。"
+  },
+  "Vel": {
+   "ja": "ほ座",
+   "en": "Vela",
+   "season": "春",
+   "popular": 3,
+   "desc": "アルゴ船の帆の部分。春の南の低い空で天の川沿いに広がります。"
+  },
+  "Vir": {
+   "ja": "おとめ座",
+   "en": "Virgo",
+   "season": "春",
+   "popular": 5,
+   "desc": "全天第2位の面積を持つ春の星座。1等星スピカと無数の銀河が集まるおとめ座銀河団が見どころです。"
+  },
+  "Vol": {
+   "ja": "とびうお座",
+   "en": "Volans",
+   "season": "冬",
+   "popular": 1,
+   "desc": "大マゼラン雲の北側に位置するトビウオの星座です。"
+  },
+  "Vul": {
+   "ja": "こぎつね座",
+   "en": "Vulpecula",
+   "season": "夏",
+   "popular": 2,
+   "desc": "はくちょう座とや座の間にある小さな星座。亜鈴状星雲（M27）が人気です。"
+  }
+ }
 };
