@@ -1939,7 +1939,7 @@
     return `${formatYYYYMMDD(d)} ${formatHHMM(d)}`;
   }
   function escapeHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, (s) => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[s]));
+    return String(str || '').replace(/[&<>"']/g, (s) => '&#' + s.charCodeAt(0) + ';');
   }
 
   // 起動
