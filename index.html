@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1650">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>夜空日和</title>
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="夜空日和">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <video id="camera" autoplay playsinline muted hidden></video>
+  <canvas id="sky" aria-label="星空"></canvas>
+
+  <header class="top">
+    <button id="chip-place" class="chip"><span id="place-name">東京</span><small id="time-text">--:--</small></button>
+    <div class="top-right">
+      <button id="btn-camera" class="round" aria-label="カメラ背景">📷</button>
+      <button id="btn-search" class="round" aria-label="さがす">🔍</button>
+      <button id="btn-settings" class="round" aria-label="せってい">⚙️</button>
+    </div>
+  </header>
+
+  <div id="hint" class="hint" hidden></div>
+  <div id="guide-chip" class="guide-chip" hidden><span id="guide-text"></span><button id="guide-end" aria-label="案内を終了">✕</button></div>
+
+  <button id="btn-calib" class="calib-fab" hidden aria-label="星の位置のずれを調整する">🎯<span>ずれ調整</span></button>
+
+  <div class="bottom">
+    <section id="calib" class="calib" hidden>
+      <div class="calib-head">
+        <strong>画面の調整</strong>
+        <button id="calib-reset" class="mini">リセット</button>
+        <button id="calib-close" class="x" aria-label="調整を閉じる">✕</button>
+      </div>
+      <p class="calib-note">目印を選んで、本物と重なるまで動かします。画面をなぞる＝左右・上下、2本指でひねる＝傾き。📷をオンにすると重ねやすいです。</p>
+      <div id="calib-targets" class="calib-targets"></div>
+      <div id="calib-rows"></div>
+    </section>
+    <button id="mood" class="mood">
+      <span id="mood-face" class="face"></span>
+      <span class="mood-body">
+        <strong id="mood-title">夜空をしらべています</strong>
+        <span id="mood-sub">少し待ってね</span>
+      </span>
+      <span class="mood-score"><b id="mood-score">–</b><small>点</small></span>
+    </button>
+    <nav class="dock">
+      <button id="btn-time">🕘<span>じかん</span></button>
+      <div class="seg" role="group" aria-label="操作モード">
+        <button id="mode-touch" class="on">👆<span>なぞる</span></button>
+        <button id="mode-sensor">🧭<span>かざす</span></button>
+      </div>
+      <button id="btn-night">🌙<span>夜空日和</span></button>
+    </nav>
+  </div>
+
+  <!-- 下から出るシート -->
+  <section id="sheet-night" class="sheet" hidden>
+    <div class="sheet-head"><h2>夜空日和</h2><button class="x" aria-label="閉じる">✕</button></div>
+    <div class="sheet-body">
+      <div id="days" class="days"></div>
+      <div id="night-summary"></div>
+      <h3>時間ごとの見やすさ</h3>
+      <div id="hours" class="hours"></div>
+      <h3>お月さま</h3>
+      <div id="moon-info" class="stats"></div>
+      <h3>この夜のおすすめ</h3>
+      <div id="recommend" class="list"></div>
+      <p id="weather-note" class="note"></p>
+    </div>
+  </section>
+
+  <section id="sheet-time" class="sheet compact" hidden>
+    <div class="sheet-head"><h2 id="time-title">じかん</h2><button class="x" aria-label="閉じる">✕</button></div>
+    <div class="sheet-body">
+      <input type="range" id="time-range" min="0" max="840" step="10" aria-label="時刻（17時から翌7時）">
+      <div class="range-edges"><span>17時</span><span>0時</span><span>翌7時</span></div>
+      <div class="row">
+        <button id="day-prev" class="pill">‹ 前の日</button>
+        <input type="date" id="date-input" class="field" aria-label="日付">
+        <button id="day-next" class="pill">次の日 ›</button>
+      </div>
+      <button id="time-now" class="pill primary wide">いまの空にもどる</button>
+    </div>
+  </section>
+
+  <section id="sheet-search" class="sheet" hidden>
+    <div class="sheet-head"><h2>さがす</h2><button class="x" aria-label="閉じる">✕</button></div>
+    <div class="sheet-body">
+      <input type="search" id="search-input" class="field wide" placeholder="オリオン、木星、シリウス…">
+      <div id="search-results" class="list"></div>
+    </div>
+  </section>
+
+  <section id="sheet-detail" class="sheet compact" hidden>
+    <div class="sheet-head"><div><small id="detail-kind" class="tag"></small><h2 id="detail-name"></h2></div><button class="x" aria-label="閉じる">✕</button></div>
+    <div class="sheet-body">
+      <div id="detail-stats" class="stats"></div>
+      <p id="detail-desc"></p>
+      <button id="detail-guide" class="pill primary wide">この星まで案内して</button>
+    </div>
+  </section>
+
+  <section id="sheet-settings" class="sheet" hidden>
+    <div class="sheet-head"><h2>せってい</h2><button class="x" aria-label="閉じる">✕</button></div>
+    <div class="sheet-body">
+      <h3>見る場所</h3>
+      <button id="btn-gps" class="pill primary wide">現在地をつかう</button>
+      <select id="city" class="field wide" aria-label="都市を選ぶ"></select>
+      <h3>表示</h3>
+      <div id="toggles" class="toggles"></div>
+      <h3>星の位置のずれ</h3>
+      <p class="note">本物の空とずれるときは、左右・上下・傾き・広さを手で合わせられます。かざす向きは、月や明るい星を目印にすると合わせやすいです。</p>
+      <button id="btn-calib-open" class="pill primary wide">画面の位置を調整する</button>
+      <button id="btn-calib-reset" class="pill wide">調整をすべてリセット</button>
+      <p class="note">方角が大きくずれるときは、スマホを大きく「8の字」に振ってコンパスを直すと良くなることがあります。磁石つきのケースや金属の近くも避けてください。</p>
+      <p class="note">星表: d3-celestial ／ 天文計算: Astronomy Engine ／ 天気: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+    </div>
+  </section>
+
+  <div id="splash" class="splash">
+    <div class="splash-face" id="splash-face"></div>
+    <h1>夜空日和</h1>
+    <p id="splash-msg">星の準備をしています…</p>
+    <button id="start-sensor" class="pill primary big" disabled>空にかざす</button>
+    <button id="start-touch" class="pill big" disabled>指でながめる</button>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script>
+    // 起動に失敗したときは「読込中」のままにせず、原因を表示する
+    window.addEventListener('error', function (e) {
+      var m = document.getElementById('splash-msg');
+      if (m && !window.__started) m.textContent = '起動できませんでした: ' + (e.message || (e.target && e.target.src) || '不明なエラー');
+    }, true);
+  </script>
+  <script src="astronomy.browser.min.js"></script>
+  <script src="data.js"></script>
+  <script src="stars.js"></script>
+  <script src="milkyway.js"></script>
+  <script src="conditions.js"></script>
+  <script src="sky.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
