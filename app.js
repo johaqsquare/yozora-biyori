@@ -49,10 +49,11 @@
   let w = 0, h = 0;
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth;
-    h = window.innerHeight;
-    canvas.width = w * ratio;
-    canvas.height = h * ratio;
+    // ホーム画面から開いた直後などに、画面の大きさが 0 と読み取れる端末がある
+    w = window.innerWidth || document.documentElement.clientWidth || 0;
+    h = window.innerHeight || document.documentElement.clientHeight || 0;
+    canvas.width = Math.max(1, Math.round(w * ratio));
+    canvas.height = Math.max(1, Math.round(h * ratio));
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
@@ -432,8 +433,12 @@
   // =====================================================================
   // 描画ループ
   // =====================================================================
-  let last = 0, lastClock = '';
+  let last = 0, lastClock = '', sizeKey = '';
   function frame(t) {
+    // 大きさが変わったのに通知が来ない場合や、最初が 0 だった場合に追いつく
+    const key = window.innerWidth + 'x' + window.innerHeight;
+    if (key !== sizeKey) { sizeKey = key; resize(); }
+    if (!w || !h) { requestAnimationFrame(frame); return; }
     const dt = Math.min(100, t - last);
     last = t;
     if (state.live) state.date = new Date();

@@ -176,6 +176,7 @@ const Sky = (() => {
    */
   function render(g, view) {
     const { cam, w, h, options: o } = view;
+    if (!w || !h) return { targets: [], project: () => null };
     const F = (Math.max(w, h) / 2) / Math.tan(view.fov * RAD / 2);
     const project = (v) => {
       const z = dot(v, cam.f);
@@ -208,7 +209,7 @@ const Sky = (() => {
     // 天の川: 小さめの別キャンバスに描いてから重ねる（やわらかい表現なので解像度は低くてよく、とても軽い）
     if (o.milkyway) {
       const k = 0.3;
-      const mw = mwLayer(Math.ceil(w * k), Math.ceil(h * k));
+      const mw = mwLayer(Math.max(1, Math.ceil(w * k)), Math.max(1, Math.ceil(h * k)));
       const m2 = mw.getContext('2d');
       m2.clearRect(0, 0, mw.width, mw.height);
       m2.globalCompositeOperation = 'lighter';
