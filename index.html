@@ -40,7 +40,7 @@
   <canvas id="sky" aria-label="星空"></canvas>
 
   <header class="top">
-    <button id="chip-place" class="chip"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span id="place-name">東京</span><small id="time-text">--:--</small></button>
+    <button id="chip-place" class="chip"><span class="place"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span id="place-name">東京</span></span><small id="time-text">--:--</small></button>
     <div class="top-right">
       <button id="btn-camera" class="round" aria-label="カメラ背景"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></button>
       <button id="btn-search" class="round" aria-label="さがす"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
@@ -56,11 +56,11 @@
   <div class="bottom">
     <section id="calib" class="calib" hidden>
       <div class="calib-head">
-        <strong>画面の調整</strong>
+        <strong>ずれ調整</strong>
         <button id="calib-reset" class="mini">リセット</button>
         <button id="calib-close" class="x" aria-label="調整を閉じる"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
-      <p id="calib-note" class="calib-note">①本物の月や明るい星が見える向きにして「いまの位置を記憶」。②スマホを動かして、本物を水色の透かしに重ねます。③「ここで固定」で完了です。カメラが自動でオンになります。</p>
+      <p id="calib-note" class="calib-note">本物の月や星が見える向きで「記憶」を押します</p>
       <div class="calib-sub">大まかに（方角）</div>
       <div class="calib-actions">
         <button id="calib-compass" class="pill"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg> 方位磁石で合わせる</button>
@@ -92,10 +92,10 @@
         
       </div>
       <div class="dial-read">いま <b id="dial-dir">北</b> <small id="dial-deg">0°</small></div>
-      <p class="calib-note">カメラ（背面）を向けている方角で測ります。実際にいま向いている方角を選ぶか、文字盤を回して針の北を本物の北に合わせてください。</p>
+      <p class="calib-note">実際に向いている方角を選ぶか、文字盤を回します</p>
       <div id="dial-chips" class="calib-targets wrapped"></div>
       <div class="dial-fine"><button id="dial-minus" class="pill">− 1°</button><button id="dial-plus" class="pill">+ 1°</button></div>
-      <p id="dial-info" class="calib-note"></p>
+      <div id="dial-info" class="dial-info"></div>
       <button id="compass-auto" class="pill primary wide"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg> 太陽・月で自動合わせ</button>
     </section>
     <button id="mood" class="mood">
@@ -172,11 +172,11 @@
       <h3>表示</h3>
       <div id="toggles" class="toggles"></div>
       <h3>星の位置のずれ</h3>
-      <p class="note">本物の空とずれるときは、いまの位置を透かしで記憶し、スマホを動かして本物と重ねて固定できます。バーでの細かい調整もできます。</p>
-      <button id="btn-calib-open" class="pill primary wide">画面の位置を調整する</button>
+      <p class="note">本物の空とずれるときに使います。</p>
+      <button id="btn-calib-open" class="pill primary wide">ずれ調整をひらく</button>
       <button id="btn-compass-open" class="pill wide"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg> 方位磁石で合わせる</button>
       <button id="btn-calib-reset" class="pill wide">調整をすべてリセット</button>
-      <p class="note">方角が大きくずれるときは、スマホを大きく「8の字」に振ってコンパスを直すと良くなることがあります。磁石つきのケースや金属の近くも避けてください。</p>
+      <p class="note">大きくずれるときは、スマホを8の字に振ってみてください。</p>
       <p class="note">星表: d3-celestial ／ 天文計算: Astronomy Engine ／ 天気: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
     </div>
   </section>

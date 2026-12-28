@@ -143,12 +143,12 @@
       }
       alpha += orient.iosOffset;
       orient.absolute = true;
-      showHint(orient.iosCalibrated ? '' : '方角を合わせます。スマホを一度、胸の前で寝かせてください');
+      showHint(orient.iosCalibrated ? '' : 'スマホを一度、胸の前で寝かせてください');
     } else {
       const isAbsolute = e.type === 'deviceorientationabsolute' || e.absolute === true;
       if (orient.absolute && !isAbsolute) return;
       orient.absolute = orient.absolute || isAbsolute;
-      showHint(orient.absolute ? '' : '方角センサーがないため、画面を左右になぞって向きを合わせてください');
+      showHint(orient.absolute ? '' : '方角センサーがありません。画面をなぞって合わせてね');
     }
     orient.got = true;
 
@@ -231,7 +231,7 @@
       state.sensor = false;
       if (state.calib) setCalib(false);
       showMode();
-      toast('なぞるモード：指で空を動かします');
+      toast('なぞるモード');
       clearTimeout(orient.timer);
       window.removeEventListener('deviceorientation', onOrientation);
       window.removeEventListener('deviceorientationabsolute', onOrientation);
@@ -242,7 +242,7 @@
       // iOS はタップ直後にしか許可を求められない
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         if (await DeviceOrientationEvent.requestPermission() !== 'granted') {
-          toast('センサーが許可されていません。Safariを開き直して許可してください');
+          toast('センサーを許可してください');
           return;
         }
       }
@@ -254,13 +254,13 @@
     state.sensor = true;
     state.sensorCam = null;
     showMode();
-    toast('かざすモード：スマホを向けた方向の空が見えます');
+    toast('かざすモード');
     window.addEventListener('deviceorientationabsolute', onOrientation);
     window.addEventListener('deviceorientation', onOrientation);
     orient.timer = setTimeout(() => {
       if (!orient.got) {
         setSensor(false);
-        toast('センサーが見つかりません。指でながめるモードにします');
+        toast('センサーがないので、なぞるモードにします');
       }
     }, 2500);
     if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
@@ -419,8 +419,8 @@
     $('calib-cancel').hidden = !on;
     $('calib-targets').hidden = on;
     $('calib-note').textContent = on
-      ? 'スマホを動かして、本物の月や星を水色の透かしに重ねてください。ぴったり重なったら「ここで固定」。'
-      : '①本物の月や明るい星が見える向きにして「いまの位置を記憶」。②スマホを動かして、本物を水色の透かしに重ねます。③「ここで固定」で完了です。カメラが自動でオンになります。';
+      ? 'スマホを動かして、本物を水色の透かしに重ねます'
+      : '本物の月や星が見える向きで「記憶」を押します';
   }
 
   async function saveGhost() {
@@ -429,7 +429,7 @@
     endGuide();
     state.ghost = { cam: { r: lastCam.r.slice(), u: lastCam.u.slice(), f: lastCam.f.slice() } };
     ghostUI();
-    toast('記憶しました。スマホを動かして重ねてください');
+    toast('記憶しました');
   }
 
   function cancelGhost() {
@@ -450,7 +450,7 @@
     syncCalib();
     state.ghost = null;
     ghostUI();
-    toast('固定しました。ずれが直っているか確認してください');
+    toast('固定しました');
   }
 
   /** 本物の空で見つけやすい目印（月・明るい惑星・明るい星）を並べる */
@@ -555,7 +555,7 @@
       const b = document.createElement('button');
       b.className = 'pill';
       b.textContent = name;
-      b.onclick = () => { setHeading(i * 45); toast(`いま${name}を向いている、として合わせました`); };
+      b.onclick = () => { setHeading(i * 45); toast(`${name}に合わせました`); };
       box.appendChild(b);
     });
     hold($('dial-minus'), () => addYaw(-1));
@@ -574,16 +574,16 @@
     if ($('dial-deg').textContent !== dg) $('dial-deg').textContent = dg;
     const s = sky();
     const raw = state.sensorCam ? (() => { const c = declination() * RAD, f = state.sensorCam.f; return Sky.azAlt([f[0] * Math.cos(c) + f[1] * Math.sin(c), -f[0] * Math.sin(c) + f[1] * Math.cos(c), f[2]]).az; })() : null;
-    const parts = [];
+    const rows = [];
     ['Sun', 'Moon'].forEach((id) => {
       const b = s.bodies.find((x) => x.id === id);
       if (!b) return;
       const p = Sky.azAlt(b.v);
-      parts.push(`${b.info.ja}は${direction(p.az)}（${Math.round(p.az)}°）・高さ${Math.round(p.alt)}°${p.alt < 0 ? '（地平線の下）' : ''}`);
+      rows.push([b.info.ja, p.alt < 0 ? '地平線の下' : `${direction(p.az)} ${Math.round(p.az)}°・高さ${Math.round(p.alt)}°`]);
     });
-    const corr = raw === null ? '' : `／センサーの値からの補正 ${wrap180(state.az - raw) >= 0 ? '+' : ''}${Math.round(wrap180(state.az - raw))}°`;
-    const info = parts.join('、') + corr;
-    if (force || info !== dialKey) { dialKey = info; $('dial-info').textContent = info; }
+    if (raw !== null) { const k = Math.round(wrap180(state.az - raw)); rows.push(['補正', `${k > 0 ? '+' : ''}${k}°`]); }
+    const info = rows.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+    if (force || info !== dialKey) { dialKey = info; $('dial-info').innerHTML = info; }
   }
 
   /** カメラ映像でいちばん明るいかたまり（太陽・月）の画面上の位置を探す */
@@ -621,25 +621,25 @@
       const s = sky();
       const sun = s.bodies.find((b) => b.id === 'Sun'), moon = s.bodies.find((b) => b.id === 'Moon');
       const tgt = sun && Sky.azAlt(sun.v).alt > 3 ? sun : moon && Sky.azAlt(moon.v).alt > 3 ? moon : null;
-      if (!tgt) { toast('いま空に太陽も月も出ていないため、自動では合わせられません'); return; }
+      if (!tgt) { toast('太陽も月も出ていません'); return; }
       if (!state.arMode) { await setCamera(true); await new Promise((r) => setTimeout(r, 900)); }
       if (!state.arMode) return;
       if (state.ghost) cancelGhost();
-      toast(`${tgt.info.ja}を画面に入れてください（${tgt.id === 'Sun' ? '太陽は直接見ないでね' : '月はどこに映っていても大丈夫'}）`);
+      toast(`${tgt.info.ja}を画面に入れてね${tgt.id === 'Sun' ? '（直接は見ないで）' : ''}`);
       let hit = null;
       for (let i = 0; i < 14 && !hit; i++) {
         await new Promise((r) => setTimeout(r, 350));
         hit = findBright();
       }
-      if (!hit) { toast(`${tgt.info.ja}が見つかりませんでした。画面に入れてもう一度押してください`); return; }
+      if (!hit) { toast(`${tgt.info.ja}が見つかりません`); return; }
       const cam = lastCam, F = (Math.max(w, h) / 2) / Math.tan(state.fov * RAD / 2);
       const dx = hit[0] - w / 2, dy = h / 2 - hit[1];
       const dir = norm(cam.f.map((_, i) => cam.f[i] * F + cam.r[i] * dx + cam.u[i] * dy));
       const got = Sky.azAlt(dir), want = Sky.azAlt(tgt.v);
-      if (Math.abs(got.alt - want.alt) > 25) { toast('画面で見つけたのは別の明るいもの（照明など）かもしれません。空に向けてもう一度'); return; }
+      if (Math.abs(got.alt - want.alt) > 25) { toast('別の明るいものかも。空に向けてもう一度'); return; }
       const dAz = wrap180(want.az - got.az);
       addYaw(dAz);
-      toast(`${tgt.info.ja}に合わせました（方角を ${dAz >= 0 ? '+' : ''}${Math.round(dAz)}° 補正）`);
+      toast(`${tgt.info.ja}に合わせました（${dAz >= 0 ? '+' : ''}${Math.round(dAz)}°）`);
     } finally { autoBusy = false; }
   }
 
@@ -975,7 +975,7 @@
     $('calib-compass').onclick = $('btn-compass-open').onclick = openCompass;
     $('calib-auto').onclick = $('compass-auto').onclick = () => { if (!state.calib) setCalib(true); autoAlign(); };
     $('compass-close').onclick = closeCompass;
-    $('compass-reset').onclick = () => { state.dmat = null; store.set('dmat', null); toast('方角の補正をなしにしました'); };
+    $('compass-reset').onclick = () => { state.dmat = null; store.set('dmat', null); toast('補正をなしにしました'); };
     $('calib-save').onclick = saveGhost;
     $('calib-lock').onclick = lockGhost;
     $('calib-cancel').onclick = cancelGhost;

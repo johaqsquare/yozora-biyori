@@ -1,6 +1,6 @@
 :root {
   --ink: #1d1a4d;
-  --panel: rgba(36, 31, 92, .93);
+  --panel: rgba(34, 29, 88, .97);
   --line: rgba(190, 180, 255, .3);
   --text: #fbf8ff;
   --sub: #c4bdf0;
@@ -165,3 +165,33 @@ input[type=range] { width: 100%; accent-color: var(--yellow); height: 30px; }
 .dial-read small{font-size:13px;color:var(--sub)}
 .dial-fine{display:flex;gap:8px;margin:6px 0}
 .dial-fine .pill{flex:1}
+
+/* ---- 仕上げ: 余白・中央そろえ・読みやすさ ---- */
+.sheet, .calib, .mood, .dock button, .chip, .round { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.round, .x, .guide-chip button { display: flex; align-items: center; justify-content: center; padding: 0; }
+.round .ic, .x .ic, .guide-chip button .ic { display: block; margin: 0; vertical-align: baseline; }
+.dock button, .calib-fab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.dock button .ic, .calib-fab .ic { margin: 0; }
+.dock button span, .calib-fab span { line-height: 1.1; }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; line-height: 1.2; }
+.pill .ic { margin: 0; vertical-align: baseline; }
+.chip { display: flex; flex-direction: column; align-items: flex-start; }
+.place { display: flex; align-items: center; gap: 5px; }
+.place .ic { width: 15px; height: 15px; margin: 0; color: var(--pink); vertical-align: baseline; }
+.calib { gap: 10px; padding: 12px 16px 14px; }
+.calib-note { font-size: 12.5px; line-height: 1.5; color: var(--sub); }
+.calib-sub { font-size: 12px; margin: 2px 0 -4px; }
+.calib-actions { margin: 0; gap: 8px; }
+.calib-actions .pill { font-size: 13px; padding: 11px 8px; }
+.calib-targets .pill { font-size: 13px; }
+.calib-fine { margin: 0; }
+.calib-fine summary { font-size: 13px; padding: 4px 0; }
+.dial-read { font-size: 14px; margin: 0; }
+.dial-info { display: grid; gap: 4px; font-size: 13px; }
+.dial-info div { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,.07); }
+.dial-info span { color: var(--sub); }
+.dial-info b { font-weight: 700; }
+.dial-fine { margin: 0; }
+.sheet p { line-height: 1.6; }
+.sheet .note { font-size: 12px; line-height: 1.55; }
+.sheet a { white-space: nowrap; }
