@@ -419,5 +419,64 @@ const Sky = (() => {
     return { targets, project };
   }
 
-  return { render, makeRotation, eqVec, horVec, azAlt, dot, centers, galCenter };
+  /** ずれ調整用の「透かし」: 記憶した向きの空を、画面に固定した水色の線画で描く */
+  function renderGhost(g, view) {
+    const { cam, w, h } = view;
+    if (!w || !h) return;
+    const F = (Math.max(w, h) / 2) / Math.tan(view.fov * RAD / 2);
+    const project = (v) => {
+      const z = dot(v, cam.f);
+      if (z < 0.2) return null;
+      return [w / 2 + F * dot(v, cam.r) / z, h / 2 - F * dot(v, cam.u) / z];
+    };
+    const inside = (p, m = 40) => p && p[0] > -m && p[0] < w + m && p[1] > -m && p[1] < h + m;
+    g.save();
+    g.strokeStyle = g.fillStyle = '#7ff7e0';
+    g.globalAlpha = 0.6;
+    g.lineWidth = 1.4;
+    g.setLineDash([6, 6]);
+    lines.forEach((c) => {
+      g.beginPath();
+      c.paths.forEach((path) => {
+        const pts = path.map((v) => project(view.rotate(v)));
+        for (let i = 1; i < pts.length; i++) {
+          const a = pts[i - 1], b = pts[i];
+          if (!a || !b || (!inside(a, 200) && !inside(b, 200))) continue;
+          g.moveTo(a[0], a[1]);
+          g.lineTo(b[0], b[1]);
+        }
+      });
+      g.stroke();
+    });
+    g.setLineDash([]);
+    g.lineWidth = 2;
+    g.font = '700 12px "Zen Maru Gothic", sans-serif';
+    g.textAlign = 'center';
+    for (const s of stars) {
+      if (s.mag > 3.4) break;
+      const p = project(view.rotate(s.v));
+      if (!inside(p)) continue;
+      g.beginPath();
+      g.arc(p[0], p[1], 5 + (3.4 - s.mag) * 2.2, 0, 7);
+      g.stroke();
+    }
+    (SKY_DATA.BRIGHT_STARS || []).forEach((s) => {
+      if (s.mag > 2.2) return;
+      const p = project(view.rotate(eqVec(s.ra * 15, s.dec)));
+      if (inside(p, 0)) g.fillText(String(s.ja).replace(/（.*?）/, ''), p[0], p[1] + 24);
+    });
+    view.bodies.forEach((b) => {
+      if (!['Moon', 'Venus', 'Jupiter', 'Saturn', 'Mars'].includes(b.id)) return;
+      const p = project(b.v);
+      if (!inside(p, 60)) return;
+      g.lineWidth = 2.6;
+      g.beginPath();
+      g.arc(p[0], p[1], b.id === 'Moon' ? 24 : 14, 0, 7);
+      g.stroke();
+      g.fillText(b.info.ja, p[0], p[1] + (b.id === 'Moon' ? 42 : 30));
+    });
+    g.restore();
+  }
+
+  return { render, renderGhost, makeRotation, eqVec, horVec, azAlt, dot, centers, galCenter };
 })();

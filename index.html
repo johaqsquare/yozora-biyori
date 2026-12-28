@@ -17,32 +17,59 @@
 </head>
 <body>
   <video id="camera" autoplay playsinline muted hidden></video>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.4" r="3.6" class="f"/><circle cx="12" cy="13.4" r="3.6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" class="f"/><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" class="f"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" class="f"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.7-6.5-10.7a6.5 6.5 0 0 1 13 0C18.5 15.3 12 21 12 21z" class="f"/><path d="M12 21s-6.5-5.7-6.5-10.7a6.5 6.5 0 0 1 13 0C18.5 15.3 12 21 12 21z"/><circle cx="12" cy="10.3" r="2.3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" class="f"/><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.2 9.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" class="f"/><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2"/></symbol>
+    <symbol id="i-touch" viewBox="0 0 24 24"><path d="M9.5 12.5V6a1.8 1.8 0 0 1 3.6 0v6" /><path d="M9.5 12.5L8 11.3a1.7 1.7 0 0 0-2.4 2.4l3.2 5A4 4 0 0 0 12.2 21h2.6a4.2 4.2 0 0 0 4.2-4.2V13a1.6 1.6 0 0 0-3.2 0v-.5a1.6 1.6 0 0 0-3.2 0" class="f"/><path d="M9.5 12.5L8 11.3a1.7 1.7 0 0 0-2.4 2.4l3.2 5A4 4 0 0 0 12.2 21h2.6a4.2 4.2 0 0 0 4.2-4.2V13a1.6 1.6 0 0 0-3.2 0v-.5a1.6 1.6 0 0 0-3.2 0"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2 5.2-5.2 2 2-5.2z" class="f"/><path d="M15.6 8.4l-2 5.2-5.2 2 2-5.2z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z" class="f"/><path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.2 4.2 0 0 1-.6-8.3A5.6 5.6 0 0 1 17.2 10a4 4 0 0 1-.2 8z" class="f"/><path d="M7 18a4.2 4.2 0 0 1-.6-8.3A5.6 5.6 0 0 1 17.2 10a4 4 0 0 1-.2 8z"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1-.5-7.9A5.4 5.4 0 0 1 17 8.2 3.8 3.8 0 0 1 17 15z" class="f"/><path d="M7 15a4 4 0 0 1-.5-7.9A5.4 5.4 0 0 1 17 8.2 3.8 3.8 0 0 1 17 15z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/></symbol>
+    <symbol id="i-partly" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3" class="f"/><circle cx="8" cy="8" r="3"/><path d="M8 2.2v1M2.2 8h1M3.9 3.9l.7.7M12.1 3.9l-.7.7"/><path d="M9 20a3.6 3.6 0 0 1-.4-7.2A4.8 4.8 0 0 1 17.8 13.6 3.2 3.2 0 0 1 17.5 20z" class="f"/><path d="M9 20a3.6 3.6 0 0 1-.4-7.2A4.8 4.8 0 0 1 17.8 13.6 3.2 3.2 0 0 1 17.5 20z"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="M11 3c.6 4.6 1.9 6.4 6 9-4.1 2.6-5.4 4.4-6 9-.6-4.6-1.9-6.4-6-9 4.1-2.6 5.4-4.4 6-9z" class="f"/><path d="M11 3c.6 4.6 1.9 6.4 6 9-4.1 2.6-5.4 4.4-6 9-.6-4.6-1.9-6.4-6-9 4.1-2.6 5.4-4.4 6-9z"/><path d="M19 3.5v3M17.5 5h3"/></symbol>
+  </defs>
+</svg>
   <canvas id="sky" aria-label="星空"></canvas>
 
   <header class="top">
-    <button id="chip-place" class="chip"><span id="place-name">東京</span><small id="time-text">--:--</small></button>
+    <button id="chip-place" class="chip"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span id="place-name">東京</span><small id="time-text">--:--</small></button>
     <div class="top-right">
-      <button id="btn-camera" class="round" aria-label="カメラ背景">📷</button>
-      <button id="btn-search" class="round" aria-label="さがす">🔍</button>
-      <button id="btn-settings" class="round" aria-label="せってい">⚙️</button>
+      <button id="btn-camera" class="round" aria-label="カメラ背景"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></button>
+      <button id="btn-search" class="round" aria-label="さがす"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button id="btn-settings" class="round" aria-label="せってい"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
     </div>
   </header>
 
   <div id="hint" class="hint" hidden></div>
-  <div id="guide-chip" class="guide-chip" hidden><span id="guide-text"></span><button id="guide-end" aria-label="案内を終了">✕</button></div>
+  <div id="guide-chip" class="guide-chip" hidden><span id="guide-text"></span><button id="guide-end" aria-label="案内を終了"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 
-  <button id="btn-calib" class="calib-fab" hidden aria-label="星の位置のずれを調整する">🎯<span>ずれ調整</span></button>
+  <button id="btn-calib" class="calib-fab" hidden aria-label="星の位置のずれを調整する"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span>ずれ調整</span></button>
 
   <div class="bottom">
     <section id="calib" class="calib" hidden>
       <div class="calib-head">
         <strong>画面の調整</strong>
         <button id="calib-reset" class="mini">リセット</button>
-        <button id="calib-close" class="x" aria-label="調整を閉じる">✕</button>
+        <button id="calib-close" class="x" aria-label="調整を閉じる"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
-      <p class="calib-note">目印を選んで、本物と重なるまで動かします。画面をなぞる＝左右・上下、2本指でひねる＝傾き。📷をオンにすると重ねやすいです。</p>
+      <p id="calib-note" class="calib-note">①本物の月や明るい星が見える向きにして「いまの位置を記憶」。②スマホを動かして、本物を水色の透かしに重ねます。③「ここで固定」で完了です。カメラが自動でオンになります。</p>
       <div id="calib-targets" class="calib-targets"></div>
-      <div id="calib-rows"></div>
+      <div class="calib-actions">
+        <button id="calib-save" class="pill primary"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg> いまの位置を記憶</button>
+        <button id="calib-lock" class="pill primary" hidden><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> ここで固定</button>
+        <button id="calib-cancel" class="pill" hidden>やり直す</button>
+      </div>
+      <details class="calib-fine">
+        <summary>細かい調整（バー）</summary>
+        <div id="calib-rows"></div>
+      </details>
     </section>
     <button id="mood" class="mood">
       <span id="mood-face" class="face"></span>
@@ -53,18 +80,18 @@
       <span class="mood-score"><b id="mood-score">–</b><small>点</small></span>
     </button>
     <nav class="dock">
-      <button id="btn-time">🕘<span>じかん</span></button>
+      <button id="btn-time"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>じかん</span></button>
       <div class="seg" role="group" aria-label="操作モード">
-        <button id="mode-touch" class="on">👆<span>なぞる</span></button>
-        <button id="mode-sensor">🧭<span>かざす</span></button>
+        <button id="mode-touch" class="on"><svg class="ic" aria-hidden="true"><use href="#i-touch"/></svg><span>なぞる</span></button>
+        <button id="mode-sensor"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span>かざす</span></button>
       </div>
-      <button id="btn-night">🌙<span>夜空日和</span></button>
+      <button id="btn-night"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span>夜空日和</span></button>
     </nav>
   </div>
 
   <!-- 下から出るシート -->
   <section id="sheet-night" class="sheet" hidden>
-    <div class="sheet-head"><h2>夜空日和</h2><button class="x" aria-label="閉じる">✕</button></div>
+    <div class="sheet-head"><h2>夜空日和</h2><button class="x" aria-label="閉じる"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="sheet-body">
       <div id="days" class="days"></div>
       <div id="night-summary"></div>
@@ -79,7 +106,7 @@
   </section>
 
   <section id="sheet-time" class="sheet compact" hidden>
-    <div class="sheet-head"><h2 id="time-title">じかん</h2><button class="x" aria-label="閉じる">✕</button></div>
+    <div class="sheet-head"><h2 id="time-title">じかん</h2><button class="x" aria-label="閉じる"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="sheet-body">
       <input type="range" id="time-range" min="0" max="840" step="10" aria-label="時刻（17時から翌7時）">
       <div class="range-edges"><span>17時</span><span>0時</span><span>翌7時</span></div>
@@ -93,7 +120,7 @@
   </section>
 
   <section id="sheet-search" class="sheet" hidden>
-    <div class="sheet-head"><h2>さがす</h2><button class="x" aria-label="閉じる">✕</button></div>
+    <div class="sheet-head"><h2>さがす</h2><button class="x" aria-label="閉じる"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="sheet-body">
       <input type="search" id="search-input" class="field wide" placeholder="オリオン、木星、シリウス…">
       <div id="search-results" class="list"></div>
@@ -101,7 +128,7 @@
   </section>
 
   <section id="sheet-detail" class="sheet compact" hidden>
-    <div class="sheet-head"><div><small id="detail-kind" class="tag"></small><h2 id="detail-name"></h2></div><button class="x" aria-label="閉じる">✕</button></div>
+    <div class="sheet-head"><div><small id="detail-kind" class="tag"></small><h2 id="detail-name"></h2></div><button class="x" aria-label="閉じる"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="sheet-body">
       <div id="detail-stats" class="stats"></div>
       <p id="detail-desc"></p>
@@ -110,7 +137,7 @@
   </section>
 
   <section id="sheet-settings" class="sheet" hidden>
-    <div class="sheet-head"><h2>せってい</h2><button class="x" aria-label="閉じる">✕</button></div>
+    <div class="sheet-head"><h2>せってい</h2><button class="x" aria-label="閉じる"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="sheet-body">
       <h3>見る場所</h3>
       <button id="btn-gps" class="pill primary wide">現在地をつかう</button>
@@ -118,7 +145,7 @@
       <h3>表示</h3>
       <div id="toggles" class="toggles"></div>
       <h3>星の位置のずれ</h3>
-      <p class="note">本物の空とずれるときは、左右・上下・傾き・広さを手で合わせられます。かざす向きは、月や明るい星を目印にすると合わせやすいです。</p>
+      <p class="note">本物の空とずれるときは、いまの位置を透かしで記憶し、スマホを動かして本物と重ねて固定できます。バーでの細かい調整もできます。</p>
       <button id="btn-calib-open" class="pill primary wide">画面の位置を調整する</button>
       <button id="btn-calib-reset" class="pill wide">調整をすべてリセット</button>
       <p class="note">方角が大きくずれるときは、スマホを大きく「8の字」に振ってコンパスを直すと良くなることがあります。磁石つきのケースや金属の近くも避けてください。</p>

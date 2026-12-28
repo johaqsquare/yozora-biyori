@@ -37,6 +37,8 @@
     userPitch: store.get('pitch', 0),
     userRoll: store.get('roll', 0),
     calib: false,
+    ghost: null,
+    dmat: store.get('dmat', null),
     selected: null,
     guide: null,
     weather: null,
@@ -162,12 +164,26 @@
   }
 
   const norm = (v) => { const n = Math.hypot(...v) || 1; return v.map((x) => x / n); };
-  let smooth = null;
+  let smooth = null, lastCam = null;
+  // 3x3 行列（固定で求めるずれの補正。列 = 画面の右・上・奥の逆向き）
+  const matFrom = (r, u, f) => [[r[0], u[0], -f[0]], [r[1], u[1], -f[1]], [r[2], u[2], -f[2]]];
+  const mT = (A) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => A[j][i]));
+  const mMul = (A, B) => A.map((row) => [0, 1, 2].map((j) => row[0] * B[0][j] + row[1] * B[1][j] + row[2] * B[2][j]));
+  const mApply = (A, v) => A.map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+  function orthonormal(A) {
+    const c0 = norm([A[0][0], A[1][0], A[2][0]]);
+    let c1 = [A[0][1], A[1][1], A[2][1]];
+    const d = Sky.dot(c1, c0);
+    c1 = norm(c1.map((v, i) => v - c0[i] * d));
+    const c2 = cross(c0, c1);
+    return [[c0[0], c1[0], c2[0]], [c0[1], c1[1], c2[1]], [c0[2], c1[2], c2[2]]];
+  }
   function currentCam(dt) {
     if (!state.sensor || !state.sensorCam) { smooth = null; return manualCam(); }
     const c = (declination() + state.userOffset) * RAD;
     const yaw = (v) => [v[0] * Math.cos(c) + v[1] * Math.sin(c), -v[0] * Math.sin(c) + v[1] * Math.cos(c), v[2]];
-    const goal = { f: yaw(state.sensorCam.f), u: yaw(state.sensorCam.u) };
+    let goal = { f: yaw(state.sensorCam.f), u: yaw(state.sensorCam.u) };
+    if (state.dmat) goal = { f: mApply(state.dmat, goal.f), u: mApply(state.dmat, goal.u) };
     const k = smooth ? 1 - Math.exp(-dt / 90) : 1;
     smooth = smooth || goal;
     const f = norm(smooth.f.map((v, i) => v + (goal.f[i] - v) * k));
@@ -176,6 +192,7 @@
     u = norm(u.map((v, i) => v - f[i] * d));
     smooth = { f, u };
     const cam = tilted(f, u);
+    lastCam = cam;
     // 指で操作に戻ったとき同じ方向を向くようにする
     const now = Sky.azAlt(cam.f);
     state.az = now.az;
@@ -293,6 +310,7 @@
   canvas.addEventListener('pointermove', (e) => {
     const prev = pointers.get(e.pointerId);
     if (!prev) return;
+    if (state.ghost) { pointers.set(e.pointerId, [e.clientX, e.clientY]); return; }
     const dx = e.clientX - prev[0], dy = e.clientY - prev[1];
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
     moved += Math.abs(dx) + Math.abs(dy);
@@ -382,10 +400,52 @@
       if (!state.sensor) setSensor(true);
       buildCalibTargets();
       syncCalib();
-    } else if (calibGuide) {
-      endGuide();
+    } else {
+      if (state.ghost) cancelGhost();
+      if (calibGuide) endGuide();
     }
     showMode();
+  }
+
+  function ghostUI() {
+    const on = !!state.ghost;
+    $('calib-save').hidden = on;
+    $('calib-lock').hidden = !on;
+    $('calib-cancel').hidden = !on;
+    $('calib-targets').hidden = on;
+    $('calib-note').textContent = on
+      ? 'スマホを動かして、本物の月や星を水色の透かしに重ねてください。ぴったり重なったら「ここで固定」。'
+      : '①本物の月や明るい星が見える向きにして「いまの位置を記憶」。②スマホを動かして、本物を水色の透かしに重ねます。③「ここで固定」で完了です。カメラが自動でオンになります。';
+  }
+
+  async function saveGhost() {
+    if (!state.arMode) await setCamera(true);
+    if (!lastCam) return;
+    endGuide();
+    state.ghost = { cam: { r: lastCam.r.slice(), u: lastCam.u.slice(), f: lastCam.f.slice() } };
+    ghostUI();
+    toast('記憶しました。スマホを動かして重ねてください');
+  }
+
+  function cancelGhost() {
+    state.ghost = null;
+    ghostUI();
+  }
+
+  function lockGhost() {
+    if (!state.ghost || !state.sensorCam) return;
+    const c = declination() * RAD;
+    const yaw = (v) => [v[0] * Math.cos(c) + v[1] * Math.sin(c), -v[0] * Math.sin(c) + v[1] * Math.cos(c), v[2]];
+    const f = yaw(state.sensorCam.f), u = yaw(state.sensorCam.u);
+    const B0 = matFrom(cross(f, u), u, f);
+    const G = state.ghost.cam;
+    state.dmat = orthonormal(mMul(matFrom(G.r, G.u, G.f), mT(B0)));
+    store.set('dmat', state.dmat);
+    ['yaw', 'pitch', 'roll'].forEach((k) => setCalibValue(k, 0));
+    syncCalib();
+    state.ghost = null;
+    ghostUI();
+    toast('固定しました。ずれが直っているか確認してください');
   }
 
   /** 本物の空で見つけやすい目印（月・明るい惑星・明るい星）を並べる */
@@ -425,6 +485,9 @@
 
   function resetCalib() {
     ['yaw', 'pitch', 'roll'].forEach((k) => setCalibValue(k, 0));
+    state.dmat = null;
+    store.set('dmat', null);
+    cancelGhost();
     setFov(state.arMode ? 68 : 78);
     syncCalib();
     toast('調整をリセットしました');
@@ -446,6 +509,7 @@
     const cam = currentCam(dt);
     const out = Sky.render(g, { cam, fov: state.fov, w, h, time: t, options: state.options, arMode: state.arMode, rotate: s.rotate, bodies: s.bodies, meteors: s.meteors, selected: state.selected });
     hits = out.targets;
+    if (state.ghost) Sky.renderGhost(g, { cam: state.ghost.cam, fov: state.fov, w, h, rotate: s.rotate, bodies: s.bodies });
     drawGuide(cam, out.project);
 
     const clock = `${md(state.date)} ${hm(state.date)}${state.live ? '' : '（時間移動中）'}`;
@@ -565,7 +629,8 @@
 
     $('hours').innerHTML = e.hours.map((x) => {
       const best = x === e.best.start || x === e.best.end;
-      const icon = x.cloud === null ? '' : x.rain >= 60 ? '☔' : x.cloud >= 70 ? '☁️' : x.cloud >= 30 ? '⛅' : '✨';
+      const wi = x.cloud === null ? '' : x.rain >= 60 ? 'rain' : x.cloud >= 70 ? 'cloud' : x.cloud >= 30 ? 'partly' : 'clear';
+      const icon = wi ? `<svg class="ic" aria-hidden="true"><use href="#i-${wi}"/></svg>` : '';
       return `<div class="hour${best ? ' best' : ''}" title="${x.score}点"><em>${icon}</em><div class="bar"><i style="height:${x.score}%"></i></div>${x.date.getHours()}</div>`;
     }).join('');
 
@@ -709,7 +774,7 @@
   function setLocation(lat, lon, name) {
     state.loc = { lat, lon, name };
     store.set('loc', state.loc);
-    $('place-name').textContent = '📍' + name;
+    $('place-name').textContent = name;
     loadWeather();
   }
 
@@ -755,6 +820,9 @@
     });
     $('btn-calib').onclick = $('btn-calib-open').onclick = () => setCalib(true);
     $('calib-close').onclick = () => setCalib(false);
+    $('calib-save').onclick = saveGhost;
+    $('calib-lock').onclick = lockGhost;
+    $('calib-cancel').onclick = cancelGhost;
     $('calib-reset').onclick = $('btn-calib-reset').onclick = resetCalib;
     Object.entries(CALIB).forEach(([key, c]) => {
       const row = document.createElement('div');
@@ -785,7 +853,7 @@
     resize();
     window.addEventListener('resize', resize);
     setupUI();
-    $('place-name').textContent = '📍' + state.loc.name;
+    $('place-name').textContent = state.loc.name;
     loadWeather(); // 天気は待たずに起動する
     requestAnimationFrame((t) => {
       frame(t);

@@ -128,3 +128,22 @@ input[type=range] { width: 100%; accent-color: var(--yellow); height: 30px; }
 .calib-row output { text-align: right; font-size: 11px; color: var(--yellow); }
 .calib-fab { position: fixed; right: 12px; top: calc(50% - 28px); z-index: 10; width: 58px; padding: 8px 2px 7px; border-radius: 18px; background: var(--panel); border: 2px solid var(--line); font-size: 20px; line-height: 1.2; }
 .calib-fab span { display: block; font-size: 10px; font-weight: 700; }
+
+.calib-actions{display:flex;gap:8px;margin:8px 0}
+.calib-actions .pill{flex:1}
+.calib-fine{margin-top:6px}
+.calib-fine summary{font-size:12px;opacity:.8;padding:6px 0;cursor:pointer}
+.calib-fine #calib-rows{margin-top:4px}
+
+/* SVGアイコン（絵文字は使わない） */
+.ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em;flex:none;pointer-events:none}
+.ic .f{fill:currentColor;fill-opacity:.28;stroke:none}
+.round .ic{width:22px;height:22px;vertical-align:middle}
+.dock button .ic{display:block;width:23px;height:23px;margin:0 auto 2px}
+.calib-fab .ic{display:block;width:24px;height:24px;margin:0 auto 2px}
+.x .ic{width:16px;height:16px;vertical-align:middle;stroke-width:2.3}
+.guide-chip button .ic{width:14px;height:14px;stroke-width:2.6;vertical-align:middle}
+.pill .ic{width:17px;height:17px;vertical-align:-.28em;margin-right:2px}
+.chip .ic{width:15px;height:15px;vertical-align:-.2em;margin-right:3px;color:var(--pink)}
+.hour em{font-style:normal}
+.hour em .ic{width:16px;height:16px}
