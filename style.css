@@ -147,3 +147,21 @@ input[type=range] { width: 100%; accent-color: var(--yellow); height: 30px; }
 .chip .ic{width:15px;height:15px;vertical-align:-.2em;margin-right:3px;color:var(--pink)}
 .hour em{font-style:normal}
 .hour em .ic{width:16px;height:16px}
+
+.calib-sub{font-size:11px;font-weight:700;color:var(--sub);margin:8px 0 2px;letter-spacing:.04em}
+.calib-actions .pill{font-size:12px;padding:9px 6px}
+.calib-targets.wrapped{flex-wrap:wrap;overflow:visible}
+.dial-wrap{position:relative;width:176px;height:176px;margin:4px auto 0;touch-action:none}
+#dial{width:100%;height:100%;touch-action:none}
+.dial-mark{fill:var(--yellow)}
+#dial-ring circle.bg{fill:rgba(255,255,255,.07);stroke:var(--line);stroke-width:3}
+#dial-ring .tick{stroke:var(--sub);stroke-width:2;stroke-linecap:round}
+#dial-ring text{fill:var(--text);font:900 17px "Zen Maru Gothic",sans-serif;text-anchor:middle;dominant-baseline:central}
+#dial-ring text.n{fill:var(--pink);font-size:21px}
+#dial-ring .needle-n{fill:var(--pink)}
+#dial-ring .needle-s{fill:rgba(255,255,255,.35)}
+.dial-read{text-align:center;margin:4px 0 2px;font-size:13px}
+.dial-read b{font-size:20px}
+.dial-read small{font-size:13px;color:var(--sub)}
+.dial-fine{display:flex;gap:8px;margin:6px 0}
+.dial-fine .pill{flex:1}

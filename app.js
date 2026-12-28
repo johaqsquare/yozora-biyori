@@ -330,9 +330,13 @@
     }
     const scale = state.fov / Math.max(w, h);
     if (state.sensor) {
-      state.userOffset = ((state.userOffset - dx * scale + 540) % 360) - 180;
-      store.set('offset', state.userOffset);
-      if (state.calib) { setCalibValue('pitch', state.userPitch + dy * scale); syncCalib(); }
+      // うっかり触れて向きが保存されてしまわないよう、調整パネルを開いているときだけ動かす
+      if (state.calib) {
+        state.userOffset = ((state.userOffset - dx * scale + 540) % 360) - 180;
+        store.set('offset', state.userOffset);
+        setCalibValue('pitch', state.userPitch + dy * scale);
+        syncCalib();
+      }
     } else {
       state.az = (state.az - dx * scale + 360) % 360;
       state.alt = Math.max(-80, Math.min(88, state.alt + dy * scale));
@@ -394,6 +398,7 @@
   function setCalib(on) {
     state.calib = on;
     $('calib').hidden = !on;
+    if (!on) closeCompass();
     $('mood').hidden = on;
     if (on) {
       closeSheets();
@@ -494,6 +499,151 @@
   }
 
   // =====================================================================
+  // 方角の調整（方位磁石・太陽/月で自動）
+  // =====================================================================
+  const I3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const yawMat = (deg) => { const c = deg * RAD; return [[Math.cos(c), Math.sin(c), 0], [-Math.sin(c), Math.cos(c), 0], [0, 0, 1]]; };
+  const wrap180 = (d) => ((d % 360) + 540) % 360 - 180;
+  /** 世界を水平に deg 度まわす（方位がその分だけ増える）。保存される */
+  function addYaw(deg) {
+    if (!deg) return;
+    state.dmat = orthonormal(mMul(yawMat(deg), state.dmat || I3));
+    store.set('dmat', state.dmat);
+  }
+  const setHeading = (target) => addYaw(wrap180(target - state.az));
+
+  let compassOpen = false;
+  function openCompass() {
+    if (!state.sensor) setSensor(true);
+    if (!state.calib) setCalib(true);
+    if (state.ghost) cancelGhost();
+    compassOpen = true;
+    $('calib').hidden = true;
+    $('compass-win').hidden = false;
+    updateCompass(true);
+  }
+  function closeCompass() {
+    if (!compassOpen) return;
+    compassOpen = false;
+    $('compass-win').hidden = true;
+    if (state.calib) $('calib').hidden = false;
+  }
+
+  function buildDial() {
+    const ring = $('dial-ring');
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); if (text) e.textContent = text; ring.appendChild(e); return e; };
+    mk('circle', { r: 100, class: 'bg' });
+    for (let d = 0; d < 360; d += 15) {
+      const major = d % 90 === 0, mid = d % 45 === 0;
+      const r1 = 100, r2 = major ? 88 : mid ? 91 : 95, cs = Math.cos(d * RAD), sn = Math.sin(d * RAD);
+      if (!major) mk('line', { x1: sn * r1, y1: -cs * r1, x2: sn * r2, y2: -cs * r2, class: 'tick' });
+    }
+    [['北', 0], ['東', 90], ['南', 180], ['西', 270]].forEach(([t, d]) => mk('text', { x: Math.sin(d * RAD) * 76, y: -Math.cos(d * RAD) * 76, class: d ? 'lbl' : 'lbl n' }, t));
+    mk('path', { d: 'M0 -58 L9 0 L-9 0 Z', class: 'needle-n' });
+    mk('path', { d: 'M0 58 L9 0 L-9 0 Z', class: 'needle-s' });
+    mk('circle', { r: 4, fill: '#fff' });
+    // 文字盤をなぞって回す
+    const svg = $('dial');
+    let last = null;
+    const ang = (e) => { const b = svg.getBoundingClientRect(); return Math.atan2(e.clientX - (b.left + b.width / 2), -(e.clientY - (b.top + b.height / 2))) / RAD; };
+    svg.addEventListener('pointerdown', (e) => { svg.setPointerCapture(e.pointerId); last = ang(e); });
+    svg.addEventListener('pointermove', (e) => { if (last === null) return; const a2 = ang(e); addYaw(-wrap180(a2 - last)); last = a2; });
+    ['pointerup', 'pointercancel'].forEach((ev) => svg.addEventListener(ev, () => { last = null; }));
+    const box = $('dial-chips');
+    ['北', '北東', '東', '南東', '南', '南西', '西', '北西'].forEach((name, i) => {
+      const b = document.createElement('button');
+      b.className = 'pill';
+      b.textContent = name;
+      b.onclick = () => { setHeading(i * 45); toast(`いま${name}を向いている、として合わせました`); };
+      box.appendChild(b);
+    });
+    hold($('dial-minus'), () => addYaw(-1));
+    hold($('dial-plus'), () => addYaw(1));
+  }
+
+  let dialKey = '';
+  function updateCompass(force) {
+    if (!compassOpen) return;
+    const H = (state.az + 360) % 360;
+    $('dial-ring').setAttribute('transform', `rotate(${-H.toFixed(1)})`);
+    // 文字は回さず、いつも読める向きにする
+    $('dial-ring').querySelectorAll('text.lbl').forEach((tx) => tx.setAttribute('transform', `rotate(${H.toFixed(1)} ${tx.getAttribute('x')} ${tx.getAttribute('y')})`));
+    const t = direction(H), dg = Math.round(H) + '°';
+    if ($('dial-dir').textContent !== t) $('dial-dir').textContent = t;
+    if ($('dial-deg').textContent !== dg) $('dial-deg').textContent = dg;
+    const s = sky();
+    const raw = state.sensorCam ? (() => { const c = declination() * RAD, f = state.sensorCam.f; return Sky.azAlt([f[0] * Math.cos(c) + f[1] * Math.sin(c), -f[0] * Math.sin(c) + f[1] * Math.cos(c), f[2]]).az; })() : null;
+    const parts = [];
+    ['Sun', 'Moon'].forEach((id) => {
+      const b = s.bodies.find((x) => x.id === id);
+      if (!b) return;
+      const p = Sky.azAlt(b.v);
+      parts.push(`${b.info.ja}は${direction(p.az)}（${Math.round(p.az)}°）・高さ${Math.round(p.alt)}°${p.alt < 0 ? '（地平線の下）' : ''}`);
+    });
+    const corr = raw === null ? '' : `／センサーの値からの補正 ${wrap180(state.az - raw) >= 0 ? '+' : ''}${Math.round(wrap180(state.az - raw))}°`;
+    const info = parts.join('、') + corr;
+    if (force || info !== dialKey) { dialKey = info; $('dial-info').textContent = info; }
+  }
+
+  /** カメラ映像でいちばん明るいかたまり（太陽・月）の画面上の位置を探す */
+  function findBright() {
+    const v = $('camera');
+    if (!v.videoWidth || !v.videoHeight) return null;
+    const W = 96, H = Math.max(8, Math.round(W * v.videoHeight / v.videoWidth));
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const c2 = cv.getContext('2d', { willReadFrequently: true });
+    c2.drawImage(v, 0, 0, W, H);
+    const d = c2.getImageData(0, 0, W, H).data;
+    let max = 0;
+    for (let i = 0; i < d.length; i += 4) max = Math.max(max, d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11);
+    if (max < 170) return null;
+    let n = 0, sx = 0, sy = 0, sxx = 0, syy = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      if (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 >= max - 10) { n++; sx += x; sy += y; sxx += x * x; syy += y * y; }
+    }
+    const mx = sx / n, my = sy / n;
+    const spread = Math.sqrt(Math.max(0, sxx / n - mx * mx) + Math.max(0, syy / n - my * my));
+    if (spread > W * 0.22) return null; // 空全体が白いなど
+    // 映像 → 画面（object-fit: cover）
+    const k = Math.max(w / v.videoWidth, h / v.videoHeight);
+    const ox = (w - v.videoWidth * k) / 2, oy = (h - v.videoHeight * k) / 2;
+    return [ox + (mx + 0.5) / W * v.videoWidth * k, oy + (my + 0.5) / H * v.videoHeight * k];
+  }
+
+  let autoBusy = false;
+  async function autoAlign() {
+    if (autoBusy) return;
+    autoBusy = true;
+    try {
+      const s = sky();
+      const sun = s.bodies.find((b) => b.id === 'Sun'), moon = s.bodies.find((b) => b.id === 'Moon');
+      const tgt = sun && Sky.azAlt(sun.v).alt > 3 ? sun : moon && Sky.azAlt(moon.v).alt > 3 ? moon : null;
+      if (!tgt) { toast('いま空に太陽も月も出ていないため、自動では合わせられません'); return; }
+      if (!state.arMode) { await setCamera(true); await new Promise((r) => setTimeout(r, 900)); }
+      if (!state.arMode) return;
+      if (state.ghost) cancelGhost();
+      toast(`${tgt.info.ja}を画面に入れてください（${tgt.id === 'Sun' ? '太陽は直接見ないでね' : '月はどこに映っていても大丈夫'}）`);
+      let hit = null;
+      for (let i = 0; i < 14 && !hit; i++) {
+        await new Promise((r) => setTimeout(r, 350));
+        hit = findBright();
+      }
+      if (!hit) { toast(`${tgt.info.ja}が見つかりませんでした。画面に入れてもう一度押してください`); return; }
+      const cam = lastCam, F = (Math.max(w, h) / 2) / Math.tan(state.fov * RAD / 2);
+      const dx = hit[0] - w / 2, dy = h / 2 - hit[1];
+      const dir = norm(cam.f.map((_, i) => cam.f[i] * F + cam.r[i] * dx + cam.u[i] * dy));
+      const got = Sky.azAlt(dir), want = Sky.azAlt(tgt.v);
+      if (Math.abs(got.alt - want.alt) > 25) { toast('画面で見つけたのは別の明るいもの（照明など）かもしれません。空に向けてもう一度'); return; }
+      const dAz = wrap180(want.az - got.az);
+      addYaw(dAz);
+      toast(`${tgt.info.ja}に合わせました（方角を ${dAz >= 0 ? '+' : ''}${Math.round(dAz)}° 補正）`);
+    } finally { autoBusy = false; }
+  }
+
+  // =====================================================================
   // 描画ループ
   // =====================================================================
   let last = 0, lastClock = '', sizeKey = '';
@@ -509,6 +659,7 @@
     const cam = currentCam(dt);
     const out = Sky.render(g, { cam, fov: state.fov, w, h, time: t, options: state.options, arMode: state.arMode, rotate: s.rotate, bodies: s.bodies, meteors: s.meteors, selected: state.selected });
     hits = out.targets;
+    updateCompass();
     if (state.ghost) Sky.renderGhost(g, { cam: state.ghost.cam, fov: state.fov, w, h, rotate: s.rotate, bodies: s.bodies });
     drawGuide(cam, out.project);
 
@@ -820,6 +971,11 @@
     });
     $('btn-calib').onclick = $('btn-calib-open').onclick = () => setCalib(true);
     $('calib-close').onclick = () => setCalib(false);
+    buildDial();
+    $('calib-compass').onclick = $('btn-compass-open').onclick = openCompass;
+    $('calib-auto').onclick = $('compass-auto').onclick = () => { if (!state.calib) setCalib(true); autoAlign(); };
+    $('compass-close').onclick = closeCompass;
+    $('compass-reset').onclick = () => { state.dmat = null; store.set('dmat', null); toast('方角の補正をなしにしました'); };
     $('calib-save').onclick = saveGhost;
     $('calib-lock').onclick = lockGhost;
     $('calib-cancel').onclick = cancelGhost;

@@ -419,7 +419,7 @@ const Sky = (() => {
     return { targets, project };
   }
 
-  /** ずれ調整用の「透かし」: 記憶した向きの空を、画面に固定した水色の線画で描く */
+  /** ずれ調整用の「透かし」: 記憶した向きの空を、画面に固定した線画で描く。昼の空・夜の空どちらでも見えるよう、濃い縁取りを付ける */
   function renderGhost(g, view) {
     const { cam, w, h } = view;
     if (!w || !h) return;
@@ -430,51 +430,62 @@ const Sky = (() => {
       return [w / 2 + F * dot(v, cam.r) / z, h / 2 - F * dot(v, cam.u) / z];
     };
     const inside = (p, m = 40) => p && p[0] > -m && p[0] < w + m && p[1] > -m && p[1] < h + m;
+    const MINT = '#5ff7e8', HALO = 'rgba(12,10,50,.6)';
+    // 縁取り → 本線の順に2回描く
+    const twice = (lw, fn) => {
+      g.strokeStyle = HALO; g.lineWidth = lw + 3.5; fn(true);
+      g.strokeStyle = MINT; g.lineWidth = lw; fn(false);
+    };
     g.save();
-    g.strokeStyle = g.fillStyle = '#7ff7e0';
-    g.globalAlpha = 0.6;
-    g.lineWidth = 1.4;
-    g.setLineDash([6, 6]);
+    g.lineCap = 'round';
+    g.setLineDash([9, 7]);
     lines.forEach((c) => {
-      g.beginPath();
+      const segs = [];
       c.paths.forEach((path) => {
         const pts = path.map((v) => project(view.rotate(v)));
         for (let i = 1; i < pts.length; i++) {
           const a = pts[i - 1], b = pts[i];
           if (!a || !b || (!inside(a, 200) && !inside(b, 200))) continue;
-          g.moveTo(a[0], a[1]);
-          g.lineTo(b[0], b[1]);
+          segs.push([a, b]);
         }
       });
-      g.stroke();
+      if (!segs.length) return;
+      twice(2.2, () => { g.beginPath(); segs.forEach(([a, b]) => { g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); }); g.stroke(); });
     });
     g.setLineDash([]);
-    g.lineWidth = 2;
-    g.font = '700 12px "Zen Maru Gothic", sans-serif';
-    g.textAlign = 'center';
+    const ring = (p, r, lw) => twice(lw, () => { g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.stroke(); });
     for (const s of stars) {
       if (s.mag > 3.4) break;
       const p = project(view.rotate(s.v));
-      if (!inside(p)) continue;
-      g.beginPath();
-      g.arc(p[0], p[1], 5 + (3.4 - s.mag) * 2.2, 0, 7);
-      g.stroke();
+      if (inside(p)) ring(p, 6 + (3.4 - s.mag) * 2.4, 2.4);
     }
+    const label = (text, x, y) => {
+      g.font = '900 13px "Zen Maru Gothic", sans-serif';
+      g.textAlign = 'center';
+      g.lineJoin = 'round';
+      g.strokeStyle = HALO; g.lineWidth = 4.5; g.strokeText(text, x, y);
+      g.fillStyle = MINT; g.fillText(text, x, y);
+    };
     (SKY_DATA.BRIGHT_STARS || []).forEach((s) => {
       if (s.mag > 2.2) return;
       const p = project(view.rotate(eqVec(s.ra * 15, s.dec)));
-      if (inside(p, 0)) g.fillText(String(s.ja).replace(/（.*?）/, ''), p[0], p[1] + 24);
+      if (inside(p, 0)) label(String(s.ja).replace(/（.*?）/, ''), p[0], p[1] + 26);
     });
+    // 昼は太陽と月しか見えないので、大きな輪で目立たせる
     view.bodies.forEach((b) => {
-      if (!['Moon', 'Venus', 'Jupiter', 'Saturn', 'Mars'].includes(b.id)) return;
+      if (!['Sun', 'Moon', 'Venus', 'Jupiter', 'Saturn', 'Mars'].includes(b.id)) return;
       const p = project(b.v);
-      if (!inside(p, 60)) return;
-      g.lineWidth = 2.6;
-      g.beginPath();
-      g.arc(p[0], p[1], b.id === 'Moon' ? 24 : 14, 0, 7);
-      g.stroke();
-      g.fillText(b.info.ja, p[0], p[1] + (b.id === 'Moon' ? 42 : 30));
+      if (!inside(p, 80)) return;
+      const big = b.id === 'Sun' || b.id === 'Moon';
+      const r = big ? 34 : 16;
+      g.fillStyle = 'rgba(95,247,232,.16)';
+      if (big) { g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); }
+      ring(p, r, big ? 3.2 : 2.6);
+      label(b.info.ja, p[0], p[1] + r + 18);
     });
+    // 画面の中心
+    const cx = w / 2, cy = h / 2;
+    twice(2, () => { g.beginPath(); g.moveTo(cx - 12, cy); g.lineTo(cx + 12, cy); g.moveTo(cx, cy - 12); g.lineTo(cx, cy + 12); g.stroke(); });
     g.restore();
   }
 
